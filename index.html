@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QW Industrial · Inteligencia de Mercado 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f7f4f4;
+  --bg-alt:#efece6;
+  --navy:#1e3366;
+  --navy-2:#152647;
+  --navy-3:#0e1b34;
+  --gold:#fec512;
+  --gold-2:#e0a800;
+  --ink:#1c2333;
+  --muted:#697086;
+  --muted-2:#8b91a3;
+  --card:#ffffff;
+  --border:#e5e1d8;
+  --border-2:#dfe1e8;
+  --danger:#c0453a;
+  --danger-bg:#fbe9e7;
+  --warn:#c8890f;
+  --warn-bg:#fdf1dc;
+  --ok:#2f7d54;
+  --ok-bg:#e6f2ea;
+  --info:#2a5ea8;
+  --info-bg:#e8eefb;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(20,20,30,.04), 0 8px 24px -12px rgba(20,20,30,.12);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Inter',system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  font-size:15px;
+  line-height:1.55;
+}
+h1,h2,h3,h4,.disp{
+  font-family:'Oswald',sans-serif;
+  letter-spacing:.01em;
+  color:var(--navy-3);
+  font-weight:600;
+  margin:0;
+}
+.mono{font-family:'IBM Plex Mono',monospace;}
+a{color:inherit;}
+::selection{background:var(--gold); color:var(--navy-3);}
+
+/* ---------- layout shell ---------- */
+.app{display:flex; min-height:100vh;}
+.sidebar{
+  width:290px; flex:0 0 290px;
+  background:linear-gradient(180deg,var(--navy-3) 0%, var(--navy-2) 60%, var(--navy) 100%);
+  color:#dfe4f2;
+  position:sticky; top:0; height:100vh;
+  display:flex; flex-direction:column;
+  z-index:40;
+}
+.sidebar .brand{
+  padding:22px 22px 16px 22px;
+  display:flex; align-items:center; gap:12px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.sidebar .brand img{height:34px; width:auto; display:block;}
+.sidebar .brand .tag{
+  font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.14em;
+  color:var(--gold); text-transform:uppercase; margin-top:3px;
+}
+.sidebar .brand .btitle{font-size:15px; font-weight:700; color:#fff; letter-spacing:.02em;}
+
+.nav-scroll{overflow-y:auto; flex:1; padding:10px 0 18px 0;}
+.nav-scroll::-webkit-scrollbar{width:6px;}
+.nav-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12); border-radius:6px;}
+.nav-group{padding:14px 22px 4px 22px; font-size:10.5px; text-transform:uppercase; letter-spacing:.14em; color:#7d88a8; font-weight:600;}
+.nav-item{
+  display:flex; align-items:center; gap:11px;
+  padding:9px 22px; cursor:pointer;
+  font-size:13.4px; color:#c4cbe0; font-weight:500;
+  border-left:3px solid transparent;
+  transition:.15s;
+}
+.nav-item .num{
+  font-family:'IBM Plex Mono',monospace; font-size:11px; color:#63709a; width:20px; flex:0 0 20px;
+}
+.nav-item:hover{background:rgba(255,255,255,.05); color:#fff;}
+.nav-item.active{background:rgba(254,197,18,.1); border-left-color:var(--gold); color:#fff;}
+.nav-item.active .num{color:var(--gold);}
+
+.sidebar-foot{
+  padding:14px 22px 18px 22px; border-top:1px solid rgba(255,255,255,.08);
+  font-size:11px; color:#6f7ba0; line-height:1.5;
+}
+
+.main{flex:1; min-width:0; display:flex; flex-direction:column;}
+.topbar{
+  position:sticky; top:0; z-index:30;
+  background:rgba(247,244,244,.86); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+  padding:14px 34px; display:flex; align-items:center; justify-content:space-between; gap:16px;
+}
+.topbar .crumbs{font-size:11.5px; color:var(--muted-2); text-transform:uppercase; letter-spacing:.1em; font-weight:600;}
+.topbar h1{font-size:22px;}
+.topbar .meta{display:flex; gap:10px; align-items:center;}
+.chip{
+  font-family:'IBM Plex Mono',monospace; font-size:10.5px; padding:5px 10px; border-radius:20px;
+  background:var(--navy); color:#fff; letter-spacing:.04em;
+}
+.chip.gold{background:var(--gold); color:var(--navy-3); font-weight:600;}
+.menu-btn{display:none;}
+
+.content{padding:26px 34px 80px 34px; max-width:1240px;}
+.section{display:none; animation:fade .25s ease;}
+.section.active{display:block;}
+@keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;}}
+
+.section-head{margin-bottom:22px;}
+.section-head .eyebrow{
+  font-family:'IBM Plex Mono',monospace; color:var(--gold-2); font-size:12px; letter-spacing:.12em; text-transform:uppercase; font-weight:600;
+}
+.section-head h2{font-size:30px; margin-top:4px;}
+.section-head p.lede{color:var(--muted); font-size:14.5px; max-width:760px; margin-top:8px;}
+
+/* ---------- generic components ---------- */
+.grid{display:grid; gap:16px;}
+.g2{grid-template-columns:repeat(2,1fr);}
+.g3{grid-template-columns:repeat(3,1fr);}
+.g4{grid-template-columns:repeat(4,1fr);}
+@media(max-width:1000px){.g2,.g3,.g4{grid-template-columns:1fr;}}
+
+.card{
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+  padding:20px 22px; box-shadow:var(--shadow);
+}
+.card h3{font-size:16px; margin-bottom:10px;}
+.card h4{font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:8px;}
+.card.tight{padding:16px 18px;}
+
+.kpi-card{
+  background:linear-gradient(160deg,var(--navy) 0%, var(--navy-2) 100%);
+  color:#fff; border-radius:var(--radius); padding:18px 20px; position:relative; overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.kpi-card:after{content:""; position:absolute; right:-30px; top:-30px; width:120px; height:120px; border-radius:50%; background:radial-gradient(circle,rgba(254,197,18,.18),transparent 70%);}
+.kpi-card .label{font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:#a9b4d6; font-weight:600;}
+.kpi-card .value{font-family:'Oswald',sans-serif; font-size:32px; font-weight:600; margin-top:6px; color:#fff;}
+.kpi-card .sub{font-size:12px; color:#8d98bd; margin-top:4px;}
+.kpi-card .value .unit{font-size:15px; color:var(--gold); font-weight:500; margin-left:4px;}
+
+.tag{display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; letter-spacing:.02em;}
+.tag.est{background:var(--warn-bg); color:var(--warn);}
+.tag.real{background:var(--ok-bg); color:var(--ok);}
+.tag.impact-muyalto{background:#fce4e0; color:#a3291c;}
+.tag.impact-alto{background:var(--warn-bg); color:var(--warn);}
+.tag.impact-medio{background:var(--info-bg); color:var(--info);}
+.tag.impact-bajo{background:#eef0f2; color:var(--muted);}
+
+table{width:100%; border-collapse:collapse; font-size:13.2px;}
+th{
+  text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);
+  padding:8px 10px; border-bottom:2px solid var(--border-2); font-weight:700; white-space:nowrap;
+}
+td{padding:10px 10px; border-bottom:1px solid var(--border); vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+.tbl-wrap{overflow-x:auto; border-radius:10px;}
+
+.bar-row{display:flex; align-items:center; gap:10px; margin-bottom:9px;}
+.bar-row .lbl{width:150px; flex:0 0 150px; font-size:12.5px; color:var(--muted); text-align:right;}
+.bar-track{flex:1; height:11px; background:var(--bg-alt); border-radius:6px; overflow:hidden;}
+.bar-fill{height:100%; border-radius:6px; background:linear-gradient(90deg,var(--navy),var(--gold));}
+.bar-val{width:56px; flex:0 0 56px; font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--navy);}
+
+.pill-row{display:flex; flex-wrap:wrap; gap:8px;}
+.pill{background:var(--bg-alt); border:1px solid var(--border); padding:5px 12px; border-radius:20px; font-size:12px; color:var(--navy);}
+
+.divider{height:1px; background:var(--border); margin:22px 0;}
+
+.source-note{font-size:11.5px; color:var(--muted-2); margin-top:10px; font-style:italic;}
+.callout{border-left:4px solid var(--gold); background:#fffaf0; padding:14px 18px; border-radius:0 10px 10px 0; font-size:13.6px;}
+.callout.navy{border-left-color:var(--navy); background:#f0f3fa;}
+.callout.danger{border-left-color:var(--danger); background:var(--danger-bg);}
+
+.num-badge{
+  font-family:'Oswald',sans-serif; font-size:13px; font-weight:600; color:var(--navy);
+  background:var(--gold); width:26px; height:26px; border-radius:50%;
+  display:inline-flex; align-items:center; justify-content:center; flex:0 0 26px;
+}
+
+/* gauge */
+.gauge-wrap{display:flex; flex-direction:column; align-items:center; gap:6px;}
+.gauge-val{font-family:'Oswald',sans-serif; font-size:26px; color:var(--navy); margin-top:-38px;}
+.gauge-lbl{font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; text-align:center;}
+
+/* heatmap */
+.heat-grid{display:grid; gap:4px;}
+.heat-cell{padding:10px 6px; border-radius:6px; font-size:11.5px; text-align:center; color:#fff; font-weight:600;}
+
+/* swot */
+.swot{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+@media(max-width:800px){.swot{grid-template-columns:1fr;}}
+.swot .box{border-radius:var(--radius); padding:18px 20px;}
+.swot .box h4{font-family:'Oswald',sans-serif; text-transform:none; font-size:16px; letter-spacing:0; margin-bottom:10px; display:flex; align-items:center; gap:8px;}
+.swot .fortalezas{background:#eaf5ee; border:1px solid #cfe8d8;}
+.swot .debilidades{background:#fbeae7; border:1px solid #f0cdc7;}
+.swot .oportunidades{background:#eaf0fb; border:1px solid #cddaf3;}
+.swot .amenazas{background:#fdf3de; border:1px solid #f2debb;}
+.swot ul{margin:0; padding-left:18px;}
+.swot li{margin-bottom:7px; font-size:13.3px;}
+
+/* persona card */
+.persona-card{border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; background:#fff;}
+.persona-head{background:var(--navy); color:#fff; padding:14px 18px;}
+.persona-head .role{font-size:10.5px; text-transform:uppercase; letter-spacing:.1em; color:var(--gold); font-weight:700;}
+.persona-head .name{font-family:'Oswald',sans-serif; font-size:19px; margin-top:2px;}
+.persona-body{padding:16px 18px; font-size:13px;}
+.persona-body .pfield{margin-bottom:10px;}
+.persona-body .pfield .k{font-size:10.5px; text-transform:uppercase; color:var(--muted); letter-spacing:.05em; font-weight:700; margin-bottom:3px;}
+
+/* journey */
+.journey-row{display:flex; gap:0; margin-top:10px;}
+.journey-step{flex:1; position:relative; padding:16px 14px 16px 14px; border-top:3px solid var(--navy);}
+.journey-step:not(:last-child):after{content:"›"; position:absolute; right:-4px; top:8px; color:var(--muted-2); font-size:20px;}
+.journey-step .st{font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--gold-2); font-weight:700;}
+.journey-step h5{font-family:'Oswald',sans-serif; font-size:14.5px; margin:4px 0 6px 0;}
+.journey-step p{font-size:12px; color:var(--muted); margin:0;}
+.journey-step.break{border-top-color:var(--danger);}
+.journey-step.break h5{color:var(--danger);}
+
+/* priority matrix */
+.matrix{display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:14px; min-height:420px;}
+.matrix .qbox{border-radius:var(--radius); padding:16px 18px; display:flex; flex-direction:column;}
+.matrix .qbox h4{font-family:'Oswald',sans-serif; text-transform:none; font-size:15px; letter-spacing:0;}
+.matrix .qbox ul{margin:8px 0 0 0; padding-left:16px; font-size:12.6px;}
+.matrix .qbox li{margin-bottom:6px;}
+.q-quick{background:#eaf5ee; border:1px solid #cfe8d8;}
+.q-big{background:#eaf0fb; border:1px solid #cddaf3;}
+.q-long{background:#fdf3de; border:1px solid #f2debb;}
+.q-no{background:#f2f1ee; border:1px solid #dedad0;}
+
+/* insight card */
+.insight{border:1px solid var(--border); border-radius:12px; padding:14px 16px; background:#fff; height:100%;}
+.insight .icat{font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--gold-2); font-weight:700; margin-bottom:6px;}
+.insight p{margin:0 0 8px 0; font-size:13.2px;}
+.insight .why{font-size:12px; color:var(--muted); border-top:1px dashed var(--border-2); padding-top:8px; margin-top:8px;}
+.insight .why b{color:var(--navy);}
+
+footer.appfoot{padding:26px 34px 60px 34px; color:var(--muted-2); font-size:11.5px; max-width:1240px; border-top:1px solid var(--border); margin-top:10px;}
+
+.scatter-wrap{position:relative; width:100%; aspect-ratio:1/1; max-width:560px; margin:0 auto; background:
+  linear-gradient(var(--border) 1px, transparent 1px) 0 0/100% 25%,
+  linear-gradient(90deg, var(--border) 1px, transparent 1px) 0 0/25% 100%,
+  var(--bg-alt);
+  border:1px solid var(--border-2); border-radius:12px;}
+.scatter-wrap .axis-label{position:absolute; font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; font-weight:700;}
+.scatter-wrap .ax-top{top:6px; left:50%; transform:translateX(-50%);}
+.scatter-wrap .ax-bottom{bottom:6px; left:50%; transform:translateX(-50%);}
+.scatter-wrap .ax-left{left:6px; top:50%; transform:rotate(-90deg) translateX(50%); transform-origin:left top;}
+.scatter-wrap .ax-right{right:6px; top:50%; transform:translateY(-50%);}
+.dot{position:absolute; width:12px; height:12px; border-radius:50%; background:var(--navy); border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.25); transform:translate(-50%,-50%);}
+.dot.qw{background:var(--gold); width:16px; height:16px; z-index:5;}
+.dot-label{position:absolute; font-size:10.5px; color:var(--navy); font-weight:600; white-space:nowrap; transform:translate(10px,-6px);}
+.dot.qw + .dot-label{color:var(--gold-2); font-weight:800;}
+
+@media(max-width:900px){
+  .sidebar{position:fixed; left:-300px; transition:.25s; box-shadow:0 0 40px rgba(0,0,0,.3);}
+  .sidebar.open{left:0;}
+  .menu-btn{display:flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:8px; background:var(--navy); color:#fff; border:none; cursor:pointer; font-size:16px;}
+  .topbar{padding:12px 16px;}
+  .content{padding:18px 16px 60px 16px;}
+  .g2,.g3,.g4{grid-template-columns:1fr;}
+  .swot{grid-template-columns:1fr;}
+  .matrix{grid-template-columns:1fr; grid-template-rows:auto;}
+  .journey-row{flex-direction:column;}
+  .journey-step:not(:last-child):after{content:"⌄"; right:auto; left:14px; top:auto; bottom:-14px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <img src="https://qwindustrial.com.mx/wp-content/uploads/2025/07/qw-white.png" alt="QW Industrial" onerror="this.style.display='none'">
+      <div>
+        <div class="btitle">QW Industrial</div>
+        <div class="tag">Inteligencia de Mercado</div>
+      </div>
+    </div>
+    <nav class="nav-scroll" id="navScroll"></nav>
+    <div class="sidebar-foot">
+      Antídoto Revenue Growth Partner<br>
+      Estudio de mercado · Junio 2026<br>Confidencial
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="menu-btn" id="menuBtn">☰</button>
+        <div>
+          <div class="crumbs" id="crumb">Inteligencia de Mercado</div>
+          <h1 id="topTitle">Executive Summary</h1>
+        </div>
+      </div>
+      <div class="meta">
+        <span class="chip">ZMG · Jalisco</span>
+        <span class="chip gold">PEAK Partner</span>
+        <span class="chip" style="background:var(--ok);">Contexto geopolítico actualizado · 06 jul 2026</span>
+      </div>
+    </div>
+    <div class="content" id="content"></div>
+    <footer class="appfoot">
+      Estudio elaborado por Antídoto Revenue Growth Partner para QW Industrial · Junio 2026. Fuentes primarias: cuestionario comercial contestado por QW Industrial (junio 2026); INEGI / IIEG Jalisco; Mordor Intelligence; IMARC Group; Fortune Business Insights; Expert Market Research; sitios oficiales de PEAK, Mobil, Shell, Castrol, Roshfrans, Valvoline, Total, Bardahl, FUCHS, Petrofer; directorios de parques industriales de Jalisco (APIEJ). Las cifras marcadas como <span class="tag est" style="vertical-align:middle;">Estimado</span> provienen de aproximaciones del cliente o de inferencias del equipo consultor a partir de fuentes públicas, y deben validarse antes de usarse como base de inversión. Documento confidencial — uso interno de QW Industrial.
+    </footer>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   QW INDUSTRIAL — DATA LAYER
+   Fuentes: cuestionario comercial QW Industrial (jun-2026),
+   Mordor Intelligence, IMARC Group, Fortune Business Insights,
+   Expert Market Research, INEGI/IIEG Jalisco, sitios oficiales
+   de marcas competidoras, directorios de parques industriales.
+   Cifras marcadas est:true son estimaciones del cliente o del
+   equipo consultor y deben validarse.
+============================================================ */
+
+const NAV = [
+  {group:"Diagnóstico", items:[
+    {id:"exec", n:"01", label:"Executive Summary"},
+    {id:"panorama", n:"02", label:"Panorama del Mercado"},
+    {id:"industria", n:"03", label:"Industria en México"},
+    {id:"zmg", n:"04", label:"Mercado ZMG"},
+  ]},
+  {group:"Competencia y Cliente", items:[
+    {id:"competencia", n:"05", label:"Competencia"},
+    {id:"foda", n:"06", label:"Análisis FODA"},
+    {id:"personas", n:"07", label:"Buyer Personas"},
+    {id:"journey", n:"08", label:"Customer Journey"},
+    {id:"consumidor", n:"09", label:"Tendencias del Consumidor"},
+    {id:"digital", n:"10", label:"Tendencias Digitales"},
+  ]},
+  {group:"Oportunidad y Riesgo", items:[
+    {id:"oportunidades", n:"11", label:"Oportunidades"},
+    {id:"riesgos", n:"12", label:"Riesgos"},
+    {id:"priorizacion", n:"13", label:"Matriz de Priorización"},
+    {id:"oceano", n:"14", label:"Océano Azul"},
+    {id:"posicionamiento", n:"15", label:"Mapa de Posicionamiento"},
+    {id:"benchmark", n:"16", label:"Benchmark Digital"},
+  ]},
+  {group:"Síntesis", items:[
+    {id:"insights", n:"17", label:"Insights Estratégicos"},
+    {id:"hipotesis", n:"18", label:"Hipótesis Estratégicas"},
+    {id:"recomendaciones", n:"19", label:"Recomendaciones"},
+  ]},
+];
+
+/* ---------------- 01 EXEC SUMMARY ---------------- */
+const EXEC = {
+  kpis:[
+    {label:"Facturación actual", value:"$660K", unit:"MXN/mes", sub:"Promedio, estable en volumen últimos 6 meses"},
+    {label:"Aumentos de precio PEAK", value:"+21% · +35% · +16%", unit:"", sub:"Abr · May · Jun 2026 — margen comprimido"},
+    {label:"Clientes activos", value:"82", unit:"cuentas", sub:"72 cliente final (85% venta) · 10 subdistribuidores (15%)"},
+    {label:"Meta a 6 meses", value:"$700K–$1M", unit:"MXN/mes", sub:"35–45 clientes activos, 3–5 subdistribuidores nuevos"},
+  ],
+  findings:[
+    {t:"El problema no es demanda, es margen.", d:"El volumen de venta se mantuvo estable pese a tres alzas de PEAK en 90 días (+21%, +35%, +16%); los clientes incluso adelantaron compras. El dolor real está en la compresión de margen y en el traslado parcial e incompleto del incremento al precio de venta."},
+    {t:"El mercado ZMG no se contrae — se vuelve más sensible al precio.", d:"El consumo de lubricantes en flotillas, talleres e industria es inelástico a corto plazo (mantenimiento no es opcional), pero la comparación de precio entre proveedores se intensificó, presionando márgenes en toda la cadena."},
+    {t:"PEAK es el activo menos explotado del negocio.", d:"QW Industrial es distribuidor autorizado de una marca con respaldo internacional (Old World Industries, patrocinador oficial de NASCAR PEAK México Series) y presencia en cadenas como AutoZone, SAM'S, HEB y Chedraui — pero el propio cliente identifica el 'desconocimiento de la marca PEAK' como uno de sus dos obstáculos principales para crecer."},
+    {t:"El embudo comercial pierde entre 70-85% de los prospectos antes del cierre.", d:"De 10 leads, ~5 se contactan rápido, ~6.5 reciben seguimiento, ~6 llegan a cotización y solo 2–4 cierran. Con cero automatización, cero CRM y un solo operador atendiendo todos los canales, la fuga es estructural, no coyuntural."},
+    {t:"La capacidad operativa tiene techo cercano.", d:"QW despacha 12,000–18,000 L/mes hoy; la meta a 6 meses (7,000–10,000 L/mes por línea prioritaria, más otras líneas) empieza a acercarse al límite superior de su capacidad actual sin inversión adicional en inventario o logística."},
+    {t:"El subdistribuidor es el vector de crecimiento elegido por el propio cliente.", d:"QW identificó subdistribuidor + flotilla + industrial/maquinaria como el trío prioritario para los próximos 3 meses: mayor volumen, recompra y expansión territorial sin depender solo de venta directa."},
+  ],
+  conclusion:"QW Industrial opera un negocio sano en fundamentos —cliente fiel, buen NPS implícito (3/5 con clara vía de mejora), marca internacional respaldada— pero con una operación comercial 100% manual, sin visibilidad de embudo y con un colchón de márgenes que se erosiona con cada alza de proveedor. La oportunidad de mayor apalancamiento no es 'vender más' sino capturar la demanda que ya está tocando la puerta: profesionalizar el primer contacto, sistematizar el seguimiento, y usar el respaldo de marca PEAK como argumento activo de venta frente a Mobil, Roshfrans y Akron."
+};
+
+/* ---------------- 02 PANORAMA DEL MERCADO ---------------- */
+const PANORAMA = {
+  marketSize:[
+    {label:"México · lubricantes (todos los sectores)", v2025:"744.32 M litros", v2030:"856.60 M litros", cagr:"2.85%", src:"Mordor Intelligence"},
+    {label:"México · lubricantes automotrices", v2025:"465.53 M litros", v2030:"513.73 M litros", cagr:"1.99%", src:"Mordor Intelligence / IMARC"},
+    {label:"México · valor lubricantes automotrices", v2025:"~USD 1,000 M (2024: 972.7M)", v2030:"USD 1,320 M (2033)", cagr:"3.1%", src:"IMARC Group"},
+    {label:"México · valor mercado total lubricantes", v2025:"USD 2,125.5 M (2024)", v2030:"USD 3,078 M (2033)", cagr:"4.20%", src:"IMARC Group"},
+    {label:"Latinoamérica · lubricantes", v2025:"6.35 mil M litros", v2030:"7.41 mil M litros", cagr:"3.13%", src:"Mordor Intelligence"},
+  ],
+  segments:[
+    {name:"Automotriz", share:60, note:"Segmento más grande — aceite de motor domina por alta frecuencia de cambio"},
+    {name:"Equipo pesado / industrial", share:22, note:"Crece 4.41% CAGR — impulsado por nearshoring y maquinaria"},
+    {name:"Generación de energía", share:8, note:"Segmento de más rápido crecimiento (6.4% CAGR) por turbinas eólicas y gas"},
+    {name:"Metalurgia y trabajo de metal", share:6, note:"3.47% CAGR — vinculado a manufactura de exportación"},
+    {name:"Otros (marino, alimentos, construcción)", share:4, note:"Nichos de menor volumen pero mayor margen relativo"},
+  ],
+  drivers:[
+    {t:"Nearshoring", d:"Compromisos de IED superiores a USD 45,000 M en México refuerzan la demanda de lubricantes industriales; Guadalajara concentra el mayor clúster electrónico del país (IBM, Intel, HP, Flextronics)."},
+    {t:"Refinería de Dos Bocas", d:"Fortalece el suministro interno de aceite base y reduce —en teoría— la exposición del sector a importaciones, aunque el efecto en distribuidores regionales como QW aún no es directamente perceptible."},
+    {t:"Volatilidad geopolítica del petróleo — actualización julio 2026", d:"El conflicto Irán-Israel y el cierre parcial del Estrecho de Ormuz llevaron al Brent de ~US$70 a picos de ~US$95–98 por barril entre marzo y junio de 2026 — el detonante directo de los tres incrementos que PEAK trasladó a QW en abril, mayo y junio. La fase aguda ya se desescaló: al 2 de julio de 2026, Brent y WTI cotizan de nuevo cerca de sus niveles previos a la guerra (~US$70 y ~US$67.5 por barril), con las exportaciones de Arabia Saudita al ~90% de su nivel pre-conflicto, el tráfico por Ormuz normalizándose y la OPEP+ aumentando cuotas de producción. El riesgo dominante ahora es de sobreoferta: Citigroup proyecta el Brent cerca de US$60 hacia finales de 2026. La negociación entre EE.UU. e Irán sigue siendo frágil y sin acuerdo definitivo, por lo que un nuevo repunte no está descartado, pero la presión de costo que detonó las tres alzas de PEAK se ha relajado sustancialmente frente a junio.", est:true},
+    {t:"Normas Euro VI y flotas más nuevas", d:"Impulsan demanda de formulaciones sintéticas e hidráulicas de mayor valor agregado, categoría donde QW ya opera (hidráulico fue el producto más afectado por el 3er incremento de PEAK)."},
+    {t:"Comercio electrónico en México", d:"USD 47,500 M en 2024, proyectado a USD 176,600 M en 2033 (CAGR 14.5%) — el canal digital B2B/B2C para insumos industriales está en expansión estructural y hoy QW no lo captura (sin formulario funcional, sin comercio en línea)."},
+  ],
+  priceContext:"Los tres aumentos recibidos por QW Industrial (Abril +21%, Mayo +35%, Junio +16% — principalmente hidráulico) coinciden con la escalada del conflicto Irán–Israel y el riesgo sobre el Estrecho de Ormuz durante el segundo trimestre de 2026, que llevó al petróleo Brent a picos de ~US$95–98/barril antes de retroceder. <strong>Actualización al 6 de julio de 2026:</strong> la crisis se desescaló de forma importante — Brent y WTI cotizan de nuevo cerca de sus niveles previos a la guerra (~US$70 y ~US$67.5/barril respectivamente, su nivel más bajo desde el 27 de febrero), con el Estrecho de Ormuz normalizándose, Arabia Saudita exportando de nuevo cerca del 90% de su nivel pre-conflicto y la OPEP+ elevando cuotas de producción. El consenso de analistas (Citigroup, Goldman Sachs, Morgan Stanley) ahora apunta a un escenario de sobreoferta con el Brent acercándose a US$60 hacia fin de 2026, no a nuevas alzas. Para QW esto es una ventana táctica: la presión de costo que originó los tres incrementos se relajó, lo que abre espacio para corregir el precio de venta al público —congelado desde hace 6 meses— sin la urgencia de anticipar otro aumento inminente de PEAK. La negociación EE.UU.–Irán sigue sin acuerdo definitivo, así que el riesgo de un nuevo repunte no desaparece del todo, pero hoy el sesgo es a la baja."
+};
+
+/* ---------------- 03 INDUSTRIA MÉXICO ---------------- */
+const INDUSTRIA = {
+  players:[
+    {marca:"ExxonMobil (Mobil)", posicion:"Líder global, fuerte en industrial y automotriz premium", movimiento:"Sostiene participación de mercado en México junto con Shell y BP"},
+    {marca:"Shell", posicion:"Marca global de referencia, fuerte distribución en autoservicio", movimiento:"Foco en lubricantes sintéticos de alto desempeño"},
+    {marca:"BP / Castrol", posicion:"Marca premium automotriz, fuerte en marketing deportivo", movimiento:"BP inició en 2025 una revisión estratégica de Castrol (~USD 10,000 M) que podría reconfigurar el mercado", est:true},
+    {marca:"Roshfrans", posicion:"Marca mexicana histórica, reconocimiento masivo en el mercado nacional", movimiento:"Citada como uno de los cinco jugadores clave por Mordor Intelligence"},
+    {marca:"Raloy", posicion:"Marca mexicana, fuerte en segmento industrial/comercial", movimiento:"Identificada entre los principales jugadores del mercado 2026"},
+    {marca:"Bardahl", posicion:"Marca internacional con fuerte posicionamiento aftermarket en México", movimiento:"Top of mind en comparaciones de precio según clientes de QW"},
+    {marca:"Valvoline", posicion:"Marca premium en expansión agresiva de canal", movimiento:"Alianza con RIMSA (abril 2025) para expandirse en seis estados del país"},
+    {marca:"FUCHS", posicion:"Especialista industrial alemán, foco en lubricación de alta ingeniería", movimiento:"Nueva planta en Villa de Reyes, SLP — inversión de USD 15 M, 51,000 m², inicio de operaciones 2026"},
+    {marca:"Petrofer", posicion:"Especialista en fluidos industriales/metalmecánicos", movimiento:"Duplicó capacidad de planta para atender demanda creciente"},
+    {marca:"TotalEnergies", posicion:"Portafolio amplio automotriz + industrial, presencia en GDL (Zona Industrial)", movimiento:"Operación local establecida en Guadalajara"},
+    {marca:"Chevron (Delo/Havoline)", posicion:"Fuerte en diésel pesado y flotillas de carga", movimiento:"Jugador relevante en LatAm según Mordor Intelligence"},
+    {marca:"Donaldson / Fleetguard", posicion:"Especialistas en filtración — no compiten en aceite pero sí en el mismo ticket de compra de flotillas y talleres", movimiento:"Categoría clave para el bundle aceite+filtro que QW ya contempla desarrollar"},
+  ],
+  baseOilShare:[
+    {name:"Aceite mineral", value:81.15},
+    {name:"Sintético / semisintético", value:14},
+    {name:"Base biológica", value:4.85, note:"crece 5.22% CAGR"},
+  ],
+  channelMap:[
+    {canal:"Autoservicio / retail", ej:"AutoZone, SAM'S, HEB, Chedraui", rol:"Volumen consumidor final, PEAK ya presente"},
+    {canal:"Distribuidor mayorista regional", ej:"QW Industrial, Lubtrac, distribuidores multimarca ZMG", rol:"Puente entre marca y talleres/flotillas/industria"},
+    {canal:"Especialista industrial/ingeniería", ej:"Tritech México, Tribología Especializada, FUCHS", rol:"Venta técnica de alto valor, servicio + producto"},
+    {canal:"Subdistribuidor / revendedor local", ej:"Refaccionarias y talleres que revenden", rol:"Última milla — el canal que QW quiere priorizar"},
+    {canal:"E-commerce (Mercado Libre, Amazon, sitios propios)", ej:"Bpartes, tiendas online de distribuidores", rol:"Canal emergente, sub-explotado por distribuidores regionales"},
+  ]
+};
+
+/* ---------------- 04 ZMG ---------------- */
+const ZMG = {
+  kpis:[
+    {label:"Vehículos en circulación · Jalisco", value:"4.91M", unit:"2024", sub:"8.0% del parque vehicular nacional — 3er lugar del país"},
+    {label:"Vehículos en circulación · AMG/ZMG", value:"3.12M", unit:"63.5% del estado", sub:"Concentración de flota en la zona metropolitana"},
+    {label:"Camiones y camionetas de carga · Jalisco", value:"1.19M", unit:"2024", sub:"Base directa de clientes tipo flotilla"},
+    {label:"Crecimiento parque vehicular", value:"+5.5%", unit:"2023→2024", sub:"Tendencia sostenida desde 2000 (+235% acumulado)"},
+  ],
+  corridors:[
+    {zona:"El Salto – Carretera a Chapala", desc:"Principal corredor logístico-industrial de la ZMG: Prologis Park El Salto, Parque Industrial Tecnológico IV, NAVEA Park/Center, FLEXPARK, Elite Aeropuerto. A 8–12 km del Aeropuerto Internacional de Guadalajara."},
+    {zona:"Tlaquepaque", desc:"Zona industrial consolidada con presencia de TotalEnergies y Tribología Especializada de México; alta densidad de talleres y refaccionarias."},
+    {zona:"Tlajomulco de Zúñiga", desc:"Corredor Guadalajara–Chapala, sede de FLEXPARK El Salto y varios parques de nueva generación; crecimiento acelerado de naves industriales."},
+    {zona:"Zapopan (López Mateos / Periférico Norte)", desc:"Clúster de manufactura ligera y electrónica (IBM, Intel, HP, Flextronics, Kodak) — mayor concentración de industria electrónica del país."},
+    {zona:"Acatlán de Juárez", desc:"Parque Industrial CLJ, conectividad directa a Manzanillo (puerto) y a la red carretera nacional — relevante para logística de última milla de insumos."},
+  ],
+  sectors:[
+    {name:"Electrónica y manufactura de precisión", weight:28},
+    {name:"Automotriz / autopartes", weight:20},
+    {name:"Logística y distribución", weight:18},
+    {name:"Alimentos, bebidas y agroindustria (Los Altos)", weight:16},
+    {name:"Construcción e infraestructura", weight:10},
+    {name:"Otros (software, servicios industriales)", weight:8},
+  ],
+  read:"La ZMG concentra más de 3.1 millones de vehículos y el corredor El Salto–Tlaquepaque–Tlajomulco es, por infraestructura y densidad de parques industriales, la zona de mayor concentración de clientes potenciales tipo flotilla, maquinaria pesada e industria para QW Industrial. El eje Zapopan (López Mateos/Periférico) es más relevante para manufactura electrónica que para consumo intensivo de lubricantes, salvo en mantenimiento de planta."
+};
+
+/* ---------------- 05 COMPETENCIA ---------------- */
+const COMPETIDORES = [
+  {n:"Lubtrac", marcas:"Mobil", segmento:"Distribuidor multimarca establecido", fortaleza:"Marca muy posicionada, respaldo internacional, estructura comercial fuerte, clientes industriales consolidados", debilidad:"Precio generalmente más alto, menor flexibilidad con compras pequeñas", digital:"Medio", propuesta:"Confiabilidad de marca global"},
+  {n:"Distribuidores multimarca ZMG", marcas:"Shell, Castrol, Akron, Roshfrans, Valvoline, Total, Bardahl", segmento:"Mayoristas locales", fortaleza:"Variedad de marcas, agresividad en precio", debilidad:"Sin especialización, servicio genérico", digital:"Bajo–Medio", propuesta:"Precio y disponibilidad inmediata"},
+  {n:"ExxonMobil / Mobil México", marcas:"Mobil 1, Mobil Delvac", segmento:"Marca global premium", fortaleza:"Reconocimiento de marca, respaldo técnico, red de autoservicio", debilidad:"Precio elevado, poco flexible para volumen pequeño", digital:"Alto", propuesta:"Máximo desempeño / ingeniería alemana-americana"},
+  {n:"Shell México", marcas:"Shell Helix, Shell Rimula", segmento:"Marca global premium", fortaleza:"Presencia masiva en autoservicio y estaciones", debilidad:"Poco foco en canal industrial B2B directo", digital:"Alto", propuesta:"Innovación en sintéticos"},
+  {n:"BP / Castrol", marcas:"Castrol", segmento:"Marca global premium automotriz", fortaleza:"Marketing deportivo (motorsport), alto reconocimiento", debilidad:"BP en revisión estratégica de la unidad Castrol (2025) — incertidumbre de canal", digital:"Alto", propuesta:"Rendimiento en condiciones extremas", est:true},
+  {n:"Roshfrans", marcas:"Roshfrans", segmento:"Marca nacional histórica", fortaleza:"Reconocimiento masivo en México, precio competitivo, confianza generacional", debilidad:"Percepción de marca 'genérica' frente a marcas internacionales premium", digital:"Medio", propuesta:"Marca mexicana confiable y accesible"},
+  {n:"Akron", marcas:"Akron", segmento:"Marca nacional / regional", fortaleza:"Precio agresivo, fuerte en talleres y refaccionarias", debilidad:"Menor inversión en marca y respaldo técnico visible", digital:"Bajo", propuesta:"La opción económica de confianza"},
+  {n:"Bardahl", marcas:"Bardahl", segmento:"Marca internacional aftermarket", fortaleza:"Top-of-mind en comparaciones de precio de clientes de QW", debilidad:"Portafolio industrial/hidráulico menos robusto que PEAK", digital:"Medio", propuesta:"Aditivos y protección de motor"},
+  {n:"Valvoline", marcas:"Valvoline, Valvoline Restore & Protect", segmento:"Marca premium en expansión", fortaleza:"Alianza reciente con distribuidor RIMSA para expandirse en 6 estados (abril 2025) — momentum agresivo de canal", debilidad:"Presencia histórica menor en ZMG frente a Mobil/Shell", digital:"Alto", propuesta:"Sintéticos premium + expansión de canal"},
+  {n:"TotalEnergies", marcas:"Total", segmento:"Portafolio amplio automotriz + industrial", fortaleza:"Oficina establecida en Zona Industrial de Guadalajara, portafolio de corte/estampado industrial", debilidad:"Menor visibilidad de marca en el segmento flotilla/taller pequeño", digital:"Medio", propuesta:"Solución integral automotriz-industrial"},
+  {n:"FUCHS", marcas:"FUCHS Lubricantes", segmento:"Especialista industrial de ingeniería", fortaleza:"Nueva planta de USD 15M en SLP (2026), enfoque técnico de alto nivel", debilidad:"Menos presencia en canal de distribución fragmentado tipo ZMG", digital:"Medio", propuesta:"Ingeniería alemana para aplicaciones críticas"},
+  {n:"Tritech México (Castrol industrial)", marcas:"Castrol, Molub-Alloy, Optimol, Tribol", segmento:"Distribuidor técnico especializado", fortaleza:"Servicio de ingeniería, análisis de laboratorio, capacitación — venta consultiva", debilidad:"Ticket de entrada más alto, ciclo de venta más largo", digital:"Medio", propuesta:"Lubricación documentada con ingeniería"},
+  {n:"Tribología Especializada de México", marcas:"Omega", segmento:"Especialista industrial (Tlaquepaque)", fortaleza:"Presencia física en Tlaquepaque, foco en grasas industriales grado alimenticio", digital:"Bajo", debilidad:"Marca de menor reconocimiento fuera del nicho industrial", propuesta:"Especialización en grasa industrial y alimenticia"},
+  {n:"Donaldson / Fleetguard (filtración)", marcas:"Donaldson, Fleetguard", segmento:"Especialista en filtración — categoría adyacente", fortaleza:"Estándar de referencia técnica en filtros para flotillas y maquinaria pesada", debilidad:"No compite en aceite; es potencial socio de bundle más que rival directo", digital:"Alto", propuesta:"Filtración de referencia OEM"},
+  {n:"Mercado Libre / Amazon (canal digital)", marcas:"Multi-marca vía marketplace", segmento:"Canal digital B2C/B2B emergente", fortaleza:"Alcance nacional, comparación de precio instantánea, sin fricción de compra", debilidad:"Sin asesoría técnica, sin relación comercial, logística no garantizada para volumen industrial", digital:"Alto", propuesta:"Conveniencia y precio comparado"},
+];
+
+const DIFERENCIADORES_QW = [
+  {d:"Marca con respaldo internacional (PEAK)", tiene:true, quiere:false},
+  {d:"Asesoría técnica especializada", tiene:true, quiere:false},
+  {d:"Crédito o plazos de pago", tiene:true, quiere:false},
+  {d:"Exclusividad de marca en su zona", tiene:true, quiere:false},
+  {d:"Servicio a domicilio sin costo mínimo", tiene:true, quiere:false},
+  {d:"Precio más competitivo", tiene:false, quiere:true},
+  {d:"Entrega en 24 hrs garantizada", tiene:false, quiere:true},
+];
+
+/* ---------------- 06 FODA ---------------- */
+const FODA = {
+  fortalezas:[
+    "Distribuidor autorizado de PEAK, marca con respaldo internacional (Old World Industries) y visibilidad en NASCAR PEAK México Series, AutoZone, SAM'S, HEB y Chedraui.",
+    "Volumen de venta estable ($660K MXN/mes) pese a tres alzas de precio consecutivas — evidencia de demanda cautiva y confianza del cliente.",
+    "Atención directa, rápida (5–30 min) y personalizada del propio dueño del negocio — es la razón #1 que los clientes citan para comprarle a QW.",
+    "Capacidad financiera actual suficiente para sostener inventario de reserva (buffer) frente a futuras alzas.",
+    "Servicio a domicilio sin costo mínimo — diferenciador operativo poco común en el segmento de distribuidores pequeños.",
+    "Relación comercial de largo plazo con clientes ancla, con potencial identificado de mayor volumen en varios de ellos.",
+  ],
+  debilidades:[
+    "Cero automatización: un solo operador atiende WhatsApp, llamadas y redes; sin CRM, sin base de datos, sin medición de conversión por canal.",
+    "Fuga de entre 3 y 4 de cada 10 prospectos contactados por falta de seguimiento formal — pérdida de ingreso no cuantificada pero material.",
+    "Sin presencia digital funcional: formulario web inexistente, sin respuesta automática en Instagram, SEO no gestionado.",
+    "Precio de venta no ha subido al público en 6 meses pese a tres alzas del proveedor — margen absorbiendo el 100% del impacto en varios productos.",
+    "Tiempo de reabastecimiento de PEAK de 3–4 semanas (hasta 8 en el peor caso) crea riesgo de quiebre de stock en categorías clave (grasas ya no se surten).",
+    "Bajo conocimiento de marca PEAK entre clientes potenciales — el propio cliente lo identifica como obstáculo #1 junto con falta de capital.",
+    "Dependencia total de un solo proveedor de marca (PEAK) para el diferenciador principal del negocio.",
+  ],
+  oportunidades:[
+    "Mercado ZMG con 3.1 millones de vehículos en circulación y crecimiento sostenido (+5.5% interanual) — la demanda base no se contrae.",
+    "Corredor industrial El Salto–Tlaquepaque–Tlajomulco concentra los parques industriales más relevantes de la ZMG, cerca de la operación actual de QW.",
+    "Segmento de equipo pesado crece 4.41% CAGR — más rápido que el automotriz tradicional — y es exactamente donde QW quiere enfocarse (flotilla, industrial, maquinaria).",
+    "Subdistribución como modelo de expansión de bajo CAPEX: permite escalar volumen y territorio sin duplicar operación logística propia.",
+    "Comercio electrónico industrial en México creciendo a 14.5% CAGR — canal prácticamente sin explotar por QW hoy.",
+    "Valvoline y otras marcas están invirtiendo activamente en expandir canal de distribución en México — señal de que hay apetito de mercado para nuevos distribuidores bien posicionados.",
+    "Bundle aceite + filtro + grasa: esquema que el propio cliente ya está dispuesto a considerar y que aumenta ticket promedio sin depender de descuentos.",
+  ],
+  amenazas:[
+    "Volatilidad del precio del petróleo (Irán–Israel / Estrecho de Ormuz, 2026) como condición estructural, no coyuntural, del negocio — más alzas de PEAK son probables.",
+    "Comparación de precio activa: 5 de los competidores/marcas más citados por los propios clientes de QW (Mobil, Roshfrans, Akron, Bardahl, Castrol) compiten directamente en el mismo territorio.",
+    "Riesgo de quiebre de stock por tiempos de reabastecimiento largos (hasta 8 semanas) en categorías donde ya hay faltantes (grasas).",
+    "Entrada o expansión de jugadores con mayor músculo financiero (Valvoline–RIMSA, FUCHS con nueva planta) que pueden presionar precio o cobertura territorial.",
+    "Bajo conocimiento de marca PEAK limita el poder de negociación de QW frente a clientes que 'ya conocen' Mobil o Roshfrans.",
+    "Dependencia de un solo operador (el propio dueño) para ventas, cobranza y atención — riesgo de continuidad operativa.",
+  ]
+};
+
+/* ---------------- 07 BUYER PERSONAS ---------------- */
+const PERSONAS = [
+  {role:"Prioridad #1 · Expansión territorial", name:"El Subdistribuidor en Crecimiento",
+   giro:"Ferretería, refaccionaria o distribuidor de insumos automotrices/industriales que ya revende lubricantes de otra marca y busca ampliar catálogo o margen.",
+   dolores:["Márgenes ajustados con su proveedor actual","Falta de respaldo técnico de su marca actual","Rotación de inventario lenta en algunas líneas"],
+   objetivos:["Aumentar margen por línea vendida","Diferenciarse de otros revendedores de su zona","Asegurar disponibilidad constante de producto"],
+   objeciones:["'No conozco PEAK, ¿tiene demanda real?'","'¿Qué tan rápido reabastecen si me quedo sin stock?'","'¿Cuál es el mínimo de compra?'"],
+   motivadores:["Margen atractivo y estable","Respaldo de marca internacional","Exclusividad de zona"],
+   proceso:"Evalúa 2–3 proveedores en paralelo, pide condiciones de crédito y exclusividad, prueba con pedido piloto antes de comprometerse a volumen.",
+   frecuencia:"Mensual, con potencial de escalar a quincenal",
+   ticket:"$15,400–$50,000 MXN por pedido (prom. $30,000)"},
+  {role:"Prioridad #1 · Volumen recurrente", name:"El Gerente de Flotilla Empresarial",
+   giro:"Empresa de transporte, logística o reparto con 5–50 unidades propias que requiere mantenimiento programado.",
+   dolores:["Paros operativos por falta de insumo a tiempo","Presión de reducir costos de mantenimiento sin sacrificar vida útil del motor","Falta de trazabilidad de qué producto se usó en cada unidad"],
+   objetivos:["Minimizar tiempo de inactividad de la flota","Estandarizar el producto en toda la flotilla","Negociar condiciones de pago a 15–30 días"],
+   objeciones:["'¿Garantizan entrega en 24h si tengo una emergencia?'","'¿Qué evidencia técnica tienen de que PEAK rinde igual que lo que ya uso?'","'Necesito crédito, no puedo pagar de contado cada vez'"],
+   motivadores:["Confiabilidad de entrega","Crédito a 15–30 días","Asesoría técnica que reduzca fallas"],
+   proceso:"Decisión mixta entre gerente de flotilla y administración/compras; requiere cotización formal y, frecuentemente, referencias de otros clientes similares.",
+   frecuencia:"Semanal a quincenal según tamaño de flota",
+   ticket:"$20,000–$50,000 MXN por pedido"},
+  {role:"Prioridad #1 · Ticket alto, ciclo largo", name:"El Responsable de Mantenimiento Industrial / Maquinaria Pesada",
+   giro:"Planta industrial, constructora o empresa de maquinaria pesada (excavadoras, montacargas, compresores) en el corredor El Salto–Tlaquepaque–Tlajomulco.",
+   dolores:["Downtime de maquinaria de alto costo por hora","Necesidad de fichas técnicas y especificaciones exactas (hidráulico, grasas Multi Litio)","Proveedores que no entienden la aplicación específica"],
+   objetivos:["Extender la vida útil de componentes hidráulicos y de rodamiento","Cumplir programas de mantenimiento preventivo","Consolidar proveedores para simplificar compras"],
+   objeciones:["'Necesito ficha técnica y certificación, no solo el precio'","'¿Tienen inventario de grasa Multi Litio disponible ahora?' (línea que hoy QW no surte)","'¿Cuál es su respaldo si el producto falla?'"],
+   motivadores:["Especificación técnica correcta","Disponibilidad garantizada de líneas críticas (hidráulico, grasas)","Relación de largo plazo con un solo proveedor confiable"],
+   proceso:"Ciclo de decisión más largo, involucra a compras + mantenimiento; requiere ficha técnica, a veces muestra o prueba piloto.",
+   frecuencia:"Mensual, con pedidos programados",
+   ticket:"$20,000–$50,000+ MXN por pedido"},
+  {role:"Base actual · Cliente ancla", name:"El Taller Mecánico de Confianza",
+   giro:"Taller mecánico independiente en ZMG, atiende autos particulares y pequeñas flotillas.",
+   dolores:["Clientes que exigen precio bajo pero buen resultado","Necesidad de tener a la mano múltiples presentaciones y viscosidades","Tiempo perdido si el proveedor no contesta rápido"],
+   objetivos:["Buen margen de reventa al cliente final","Producto confiable que no genere reclamos","Proveedor que resuelva dudas técnicas al momento"],
+   objeciones:["'Mis clientes piden Mobil o Roshfrans porque ya lo conocen'","'¿Cuánto tarda si necesito surtir hoy mismo?'"],
+   motivadores:["Atención directa y rápida (WhatsApp)","Asesoría sobre qué producto usar por aplicación","Precio competitivo por volumen"],
+   proceso:"Compra reactiva ante necesidad inmediata; decisión rápida, canal preferido WhatsApp.",
+   frecuencia:"Semanal a mensual según rotación",
+   ticket:"$10,900–$50,000 MXN (prom. $20,000)"},
+  {role:"Volumen medio · Recompra frecuente", name:"La Refaccionaria de Mostrador",
+   giro:"Refaccionaria que vende al público y a talleres cercanos, mostrador físico.",
+   dolores:["Espacio de anaquel limitado — debe elegir bien qué marcas manejar","Clientes de mostrador que comparan precio en el momento","Necesita variedad de presentaciones (litro, galón, cubeta)"],
+   objetivos:["Rotación rápida de producto","Buen margen de reventa","Producto no tan común que la diferencie de otras refaccionarias"],
+   objeciones:["'¿Es una marca que mis clientes van a reconocer en el anaquel?'","'¿Manejan la presentación que necesito?'"],
+   motivadores:["Disponibilidad de producto poco común","Precio de mayoreo competitivo","Entrega rápida para no perder venta de mostrador"],
+   proceso:"Reabastecimiento recurrente basado en rotación de anaquel; decisión del dueño o encargado de compras.",
+   frecuencia:"Quincenal a mensual",
+   ticket:"$10,900–$30,000 MXN"},
+  {role:"Nicho estratégico", name:"El Agroindustrial con Maquinaria Propia",
+   giro:"Empresa agroindustrial o agrícola en Los Altos de Jalisco con tractores, maquinaria de proceso y flotilla de reparto.",
+   dolores:["Estacionalidad de la operación (cosecha) que concentra la demanda","Ubicación más alejada de la ZMG — la logística de entrega importa más","Necesidad de productos para diésel y aplicaciones agrícolas específicas"],
+   objetivos:["Asegurar insumo disponible en temporada alta","Evitar tiempos muertos de maquinaria durante cosecha","Simplificar compras con un proveedor confiable"],
+   objeciones:["'¿Entregan fuera de la ZMG inmediata?'","'¿Manejan volumen suficiente para temporada de cosecha?'"],
+   motivadores:["Entrega confiable fuera del área metropolitana inmediata","Precio por volumen en temporada alta","Relación de largo plazo, no transaccional"],
+   proceso:"Compra planificada antes de temporada alta, con posibilidad de pedido consolidado.",
+   frecuencia:"Estacional / por temporada",
+   ticket:"Variable, potencialmente el más alto por pedido consolidado", est:true},
+  {role:"Nicho de crecimiento", name:"La Constructora con Flota Mixta",
+   giro:"Empresa constructora con maquinaria pesada propia y flotilla de vehículos de obra.",
+   dolores:["Múltiples tipos de equipo (motores diésel, hidráulico, grasas de chasis) que requieren distintos productos","Obra en sitios remotos donde la logística de entrega es crítica","Presión de presupuesto de obra que compite con mantenimiento"],
+   objetivos:["Consolidar todas sus necesidades de lubricación con un solo proveedor","Evitar penalizaciones de obra por downtime de maquinaria","Control de costos de mantenimiento por proyecto"],
+   objeciones:["'¿Pueden entregar directo en la obra, no solo en oficina?'","'Necesito condiciones de pago alineadas a mis ciclos de facturación de obra'"],
+   motivadores:["Servicio a domicilio sin costo mínimo (ya lo tiene QW)","Portafolio amplio en un solo proveedor","Crédito alineado a ciclos de obra"],
+   proceso:"Decisión de compras/gerencia de proyecto, ciclo medio, sensible a condiciones de pago.",
+   frecuencia:"Por proyecto / mensual mientras dura la obra",
+   ticket:"$20,000–$50,000 MXN", est:true},
+];
+
+/* ---------------- 08 CUSTOMER JOURNEY ---------------- */
+const JOURNEY_ACTUAL = [
+  {st:"01", t:"Llegada del lead", d:"WhatsApp, llamada, referido, redes o visita directa. Sin registro automático."},
+  {st:"02", t:"Atención", d:"Responde el propio dueño. 5–30 min según carga operativa. Sin mensaje automático en Instagram."},
+  {st:"03", t:"Diagnóstico", d:"Se pregunta producto, aplicación, volumen y forma de entrega — manualmente, sin formulario."},
+  {st:"04", t:"Cotización", d:"Se cotiza por WhatsApp o llamada. No hay plataforma ni documento estandarizado."},
+  {st:"05", t:"Seguimiento", d:"Manual. 3–4 de cada 10 prospectos contactados se quedan sin seguimiento formal.", brk:true},
+  {st:"06", t:"Cierre", d:"Solo 2–4 de cada 10 cotizados cierran. Se coordina pago y entrega/recolección."},
+  {st:"07", t:"Post-venta", d:"Comunicación informal para reposición; sin proceso sistemático de detección de mayor volumen.", brk:true},
+];
+const JOURNEY_IDEAL = [
+  {st:"01", t:"Captación multicanal", d:"WhatsApp, llamada, redes y referidos entran a un CRM sencillo — registro automático de todo lead."},
+  {st:"02", t:"Respuesta < 5 min", d:"Mensaje automático inicial + atención directa del equipo comercial. Meta: 8 de 10 leads en <5 min."},
+  {st:"03", t:"Clasificación de lead", d:"Cliente de mostrador, taller, refaccionaria, flotilla, industria o distribuidor — con datos clave capturados desde el primer contacto."},
+  {st:"04", t:"Cotización estandarizada", d:"Precio, presentación, disponibilidad, tiempo de entrega y condiciones de pago en un formato consistente."},
+  {st:"05", t:"Seguimiento programado", d:"Etapas fijas: mismo día, 24h, 3 días — hasta confirmar compra, pendiente o descarte."},
+  {st:"06", t:"Cierre confirmado", d:"Producto, cantidad, forma de pago y entrega confirmados y documentados."},
+  {st:"07", t:"Post-venta activo", d:"Seguimiento de satisfacción, detección de recompra y oferta de productos complementarios (bundle)."},
+];
+
+/* ---------------- 09 TENDENCIAS DEL CONSUMIDOR ---------------- */
+const CONSUMIDOR = [
+  {t:"Compra por necesidad, no por exploración", d:"El comprador industrial/flotilla no navega catálogos: contacta cuando ya sabe qué necesita. El canal debe estar listo para responder, no para 'educar' en frío."},
+  {t:"El precio se compara activamente, no pasivamente", d:"Los propios clientes de QW piden precio contra Mobil, Roshfrans, Akron, Bardahl y Castrol — la comparación ya es parte del proceso de compra estándar, con diferencias reportadas de 5% a 20%."},
+  {t:"La confianza pesa más que el precio en la decisión final", d:"Cuando se pregunta por qué recomendarían a QW, la respuesta es atención y confianza — no precio. El precio abre la conversación, la relación cierra la venta."},
+  {t:"Anticipación de compra como cobertura ante volatilidad", d:"Clientes surtiéndose con anticipación para 'ganarle' al siguiente aumento de precio — comportamiento de acopio defensivo típico de mercados con inflación de insumos."},
+  {t:"WhatsApp es el canal de facto, no una opción entre varias", d:"Tanto la llegada de leads como el cierre ocurren predominantemente en WhatsApp — el consumidor industrial de la ZMG ya decidió su canal preferido."},
+  {t:"Desconfianza hacia marcas desconocidas sin evidencia", d:"'No conocen la marca PEAK' aparece explícitamente como razón de cambio de proveedor — la decisión de probar una marca nueva requiere prueba social o técnica, no solo publicidad."},
+];
+
+/* ---------------- 10 TENDENCIAS DIGITALES ---------------- */
+const DIGITAL_TRENDS = [
+  {cat:"SEO / AEO / GEO", d:"La búsqueda orientada a IA (respuestas generativas en Google SGE, ChatGPT, Perplexity) empieza a desplazar el clic tradicional; un distribuidor local sin contenido técnico indexado (fichas de producto, aplicaciones, comparativos) queda fuera de las respuestas que la IA genera para 'mejor aceite para flotilla en Guadalajara'."},
+  {cat:"IA y automatización conversacional", d:"Chatbots de WhatsApp Business con IA ya son estándar entre distribuidores medianos-grandes; QW hoy responde 100% manual, lo que limita su capacidad de atender fuera de horario o en picos de demanda."},
+  {cat:"WhatsApp Business API + CRM ligero", d:"La integración WhatsApp↔CRM permite registrar cada conversación como lead, algo que hoy QW no tiene y que explica gran parte de la fuga de seguimiento documentada en el journey actual."},
+  {cat:"Lead management y scoring", d:"Clasificar leads por potencial (mostrador, taller, flotilla, industria, distribuidor) desde el primer contacto — que QW ya identifica como parte de su 'proceso ideal' — es exactamente lo que un CRM ligero automatiza."},
+  {cat:"Cambios en Google (Business Profile / Maps)", d:"Para búsquedas locales tipo 'lubricantes cerca de mí' o 'distribuidor PEAK Guadalajara', un perfil de Google Business optimizado con reseñas es hoy más determinante que el sitio web mismo."},
+  {cat:"Cambios en Meta (Instagram/Facebook)", d:"Meta prioriza contenido con interacción directa (DMs, comentarios) sobre alcance orgánico puro — QW no tiene respuesta automática en Instagram DM, dejando pasar el canal donde Meta más está empujando conversión."},
+  {cat:"LinkedIn B2B", d:"Canal subutilizado por distribuidores industriales de este tamaño en México, pero es donde están los tomadores de decisión de compras/mantenimiento de plantas y constructoras — el segmento de ticket más alto de QW."},
+  {cat:"Comercio electrónico industrial", d:"Con el e-commerce mexicano creciendo 14.5% CAGR, plataformas como Mercado Libre y Amazon ya canalizan compra de lubricantes — hoy sin presencia de QW."},
+];
+
+/* ---------------- 11 OPORTUNIDADES ---------------- */
+const OPORTUNIDADES = [
+  {t:"CRM ligero + WhatsApp Business API", impacto:"Muy alto", esfuerzo:"Medio", inversion:"$3,000–$8,000 MXN/mes", tiempo:"2–4 semanas", roi:"Recuperar 30–40% de la fuga actual de seguimiento equivale a varios cierres adicionales por mes sin aumentar tráfico de leads."},
+  {t:"Programa de subdistribuidores en corredor El Salto–Tlaquepaque", impacto:"Muy alto", esfuerzo:"Medio", inversion:"Bajo CAPEX, principalmente comercial", tiempo:"1–3 meses", roi:"Cada subdistribuidor nuevo aporta recompra recurrente y expansión territorial sin inversión logística propia — meta ya fijada por el cliente: 3–5 en 6 meses."},
+  {t:"Campaña de conocimiento de marca PEAK en ZMG", impacto:"Alto", esfuerzo:"Medio", inversion:"$3,000–$15,000 MXN/mes", tiempo:"3–6 meses (efecto acumulativo)", roi:"Reduce la objeción #1 de venta ('no conozco PEAK') y mejora el poder de negociación de precio frente a Mobil/Roshfrans/Akron."},
+  {t:"Bundle aceite + filtro + grasa", impacto:"Alto", esfuerzo:"Bajo", inversion:"Mínima — principalmente pricing y comunicación", tiempo:"2–4 semanas", roi:"Aumenta ticket promedio sin depender de descuento; el cliente ya está dispuesto a considerarlo."},
+  {t:"Google Business Profile + SEO local", impacto:"Alto", esfuerzo:"Bajo", inversion:"$3,000–$8,000 MXN/mes", tiempo:"4–8 semanas para primeros resultados", roi:"Captura búsquedas de alta intención ('distribuidor PEAK Guadalajara', 'lubricante hidráulico ZMG') sin costo por clic."},
+  {t:"Automatización de respuesta inicial en Instagram DM", impacto:"Medio", esfuerzo:"Bajo", inversion:"Bajo — herramienta de automatización ligera", tiempo:"1–2 semanas", roi:"Cierra la brecha más barata de arreglar del journey actual — hoy es 'no' categórico."},
+  {t:"Foco comercial en flotilla + industrial/maquinaria pesada", impacto:"Muy alto", esfuerzo:"Medio–Alto", inversion:"Principalmente en fuerza de venta y ficha técnica", tiempo:"3–6 meses", roi:"Segmento con crecimiento de mercado más rápido (4.41% CAGR) y ticket promedio más alto ($20,000–$50,000+ MXN)."},
+  {t:"Ampliación de línea de grasas (recuperar SKU faltantes)", impacto:"Medio", esfuerzo:"Bajo", inversion:"Capital de inventario", tiempo:"1 ciclo de reabastecimiento (3–8 semanas)", roi:"Evita perder ventas de industria/maquinaria por falta de producto que hoy 'ya no se vende'."},
+  {t:"Canal e-commerce (Mercado Libre / catálogo propio)", impacto:"Medio", esfuerzo:"Medio", inversion:"$8,000–$15,000 MXN/mes + tiempo de gestión", tiempo:"2–3 meses", roi:"Acceso a demanda de cola larga fuera de la red de contactos actual de QW.", est:true},
+  {t:"Esquema de crédito/consignación para clientes clave", impacto:"Medio", esfuerzo:"Medio", inversion:"Capital de trabajo", tiempo:"Inmediato para clientes seleccionados", roi:"Blinda a los clientes de mayor volumen frente a ofertas de la competencia basadas en condiciones de pago."},
+  {t:"Corrección de precio al público aprovechando la ventana de tregua del petróleo", impacto:"Muy alto", esfuerzo:"Bajo", inversion:"Ninguna — es una decisión de pricing", tiempo:"Inmediato", roi:"Actualizado jul-2026: con Brent/WTI de vuelta en niveles pre-conflicto y el consenso de analistas apuntando a más bajas (no más alzas) hacia fin de 2026, es el momento de menor resistencia para ajustar el precio de venta —congelado hace 6 meses— sin que el cliente lo perciba como anticipo de otra alza de proveedor.", est:true},
+];
+
+/* ---------------- 12 RIESGOS ---------------- */
+const RIESGOS = [
+  {r:"Nuevas alzas de precio de PEAK", nivel:"Medio", d:"Actualizado jul-2026: la presión de costo que detonó los tres incrementos de abril–junio (crisis Irán–Israel/Ormuz) se desescaló — Brent y WTI volvieron a niveles previos a la guerra y el consenso de analistas apunta a más bajas, no más alzas, hacia fin de 2026. El riesgo de un nuevo incremento inminente bajó, pero la negociación EE.UU.–Irán sigue sin acuerdo definitivo y un repunte no está descartado. Cada alza pasada no trasladada al 100% sigue erosionando margen ya acumulado."},
+  {r:"Dependencia de un solo proveedor de marca", nivel:"Alto", d:"Todo el diferenciador de respaldo internacional depende de la relación con PEAK/Old World Industries — sin marca alterna de respaldo similar en el portafolio."},
+  {r:"Quiebre de stock en categorías críticas", nivel:"Alto", d:"Reabastecimiento de 3–8 semanas y ya hay líneas sin surtido (grasas Multi Litio) — riesgo directo de perder clientes industriales que requieren esa aplicación."},
+  {r:"Dependencia operativa de una sola persona", nivel:"Alto", d:"Ventas, cobranza y atención de todos los canales recaen en el propio dueño — sin redundancia ni documentación de proceso."},
+  {r:"Presión competitiva de precio", nivel:"Medio", d:"5 marcas nombradas explícitamente por los propios clientes como referencia de comparación — el diferencial de precio de 5–20% es visible y activo."},
+  {r:"Tipo de cambio peso-dólar", nivel:"Medio", d:"Insumos derivados del petróleo con componente de costo en dólares — exposición cambiaria adicional a la volatilidad de precio del crudo.", est:true},
+  {r:"Bajo conocimiento de marca PEAK en el mercado", nivel:"Medio", d:"Limita tanto la conversión de nuevos clientes como el poder de fijación de precio frente a marcas más reconocidas."},
+  {r:"Digitalización insuficiente frente a competidores más grandes", nivel:"Medio", d:"Mobil, Shell, Valvoline y Castrol tienen presencia digital robusta; QW compite sin sitio funcional ni CRM, lo que limita su capacidad de escalar sin escalar horas-persona."},
+  {r:"Entrada/expansión agresiva de competidores con más capital", nivel:"Medio", d:"Valvoline-RIMSA y FUCHS están invirtiendo activamente en expansión de canal en México — mayor presión competitiva de mediano plazo."},
+  {r:"Concentración de canal en WhatsApp", nivel:"Bajo", d:"Cambios de política o interrupciones del servicio de WhatsApp Business representarían un punto único de falla para la operación comercial actual."},
+];
+
+/* ---------------- 13 MATRIZ DE PRIORIZACIÓN ---------------- */
+const PRIORIZACION = {
+  quick:["CRM ligero + WhatsApp Business API","Automatización de respuesta en Instagram DM","Bundle aceite + filtro + grasa","Google Business Profile + SEO local"],
+  big:["Programa de subdistribuidores en corredor industrial","Foco comercial en flotilla + industrial/maquinaria pesada","Campaña de conocimiento de marca PEAK en ZMG"],
+  long:["Canal e-commerce propio / marketplace","Ampliación de portafolio con marca complementaria a PEAK","Estructura comercial con más de un operador (reducir dependencia de una persona)"],
+  no:["Guerra de precio directa contra Mobil/Shell/Castrol","Expansión geográfica fuera de la ZMG antes de consolidar el corredor industrial local","Inversión en publicidad masiva sin sistema de seguimiento que la sostenga"],
+};
+
+/* ---------------- 14 OCÉANO AZUL ---------------- */
+const OCEANO_AZUL = [
+  {t:"Especialista en marca PEAK para flotillas y maquinaria pesada en ZMG", d:"Nadie está apropiándose activamente del espacio 'PEAK es la opción técnica seria para flotilla e industria en Guadalajara' — hoy PEAK se percibe más como marca de retail/autoservicio que como solución industrial."},
+  {t:"Distribuidor-consultor para subdistribuidores en expansión", d:"Los distribuidores multimarca compiten por precio; nadie está ofreciendo activamente a refaccionarias y ferreterías un programa estructurado de incorporación de línea PEAK con soporte técnico y marketing incluido."},
+  {t:"Bundle técnico documentado (aceite + filtro + grasa + ficha de aplicación)", d:"Los grandes juegan por marca individual; un distribuidor regional que arme paquetes por tipo de maquinaria/flotilla con documentación técnica crea una categoría propia difícil de comparar solo por precio."},
+  {t:"Respuesta garantizada <5 minutos como promesa de marca", d:"Ningún competidor de la ZMG comunica activamente un SLA de tiempo de respuesta — es una métrica que QW ya cumple parcialmente y podría convertir en propuesta de valor pública."},
+];
+
+/* ---------------- 15 MAPA DE POSICIONAMIENTO ---------------- */
+// coordinates in 0-100 scale (x: left=low, right=high) — illustrative, based on qualitative research
+const POS_MAPS = {
+  precioValor:{
+    xLabel:"Precio →", yLabel:"↑ Valor percibido",
+    points:[
+      {name:"QW Industrial", x:62, y:58, qw:true},
+      {name:"Mobil", x:78, y:82},
+      {name:"Shell", x:76, y:78},
+      {name:"Castrol", x:80, y:75},
+      {name:"Roshfrans", x:40, y:52},
+      {name:"Akron", x:28, y:35},
+      {name:"Bardahl", x:45, y:48},
+      {name:"Valvoline", x:70, y:70},
+      {name:"Multimarca local", x:22, y:30},
+    ]
+  },
+  servicioEspecializacion:{
+    xLabel:"Servicio genérico → Servicio especializado", yLabel:"↑ Especialización técnica",
+    points:[
+      {name:"QW Industrial", x:64, y:60, qw:true},
+      {name:"Tritech (Castrol ind.)", x:88, y:90},
+      {name:"FUCHS", x:82, y:92},
+      {name:"Tribología Esp. de México", x:75, y:80},
+      {name:"Lubtrac (Mobil)", x:60, y:65},
+      {name:"Distribuidores multimarca", x:25, y:20},
+      {name:"Mercado Libre / Amazon", x:10, y:8},
+    ]
+  },
+  velocidadConfianza:{
+    xLabel:"Velocidad de entrega →", yLabel:"↑ Confianza de marca",
+    points:[
+      {name:"QW Industrial", x:70, y:55, qw:true},
+      {name:"Mobil", x:55, y:88},
+      {name:"Shell", x:58, y:85},
+      {name:"Roshfrans", x:60, y:70},
+      {name:"Akron", x:65, y:45},
+      {name:"Multimarca local", x:72, y:30},
+    ]
+  },
+  disponibilidadMarca:{
+    xLabel:"Disponibilidad inmediata →", yLabel:"↑ Fuerza de marca",
+    points:[
+      {name:"QW Industrial", x:60, y:50, qw:true},
+      {name:"Mobil", x:70, y:90},
+      {name:"Valvoline", x:65, y:75},
+      {name:"Roshfrans", x:68, y:65},
+      {name:"Akron", x:70, y:40},
+      {name:"Multimarca local", x:75, y:28},
+    ]
+  }
+};
+
+/* ---------------- 16 BENCHMARK DIGITAL ---------------- */
+const BENCHMARK_DIGITAL = {
+  categories:["Sitio web","SEO","Redes sociales","Google Business","UX / conversión","Captación de leads","Automatización"],
+  series:[
+    {name:"QW Industrial", data:[35,20,30,25,30,15,10], color:"#fec512"},
+    {name:"Promedio marcas globales (Mobil/Shell/Castrol)", data:[88,82,85,80,78,75,72], color:"#1e3366"},
+    {name:"Promedio distribuidores regionales ZMG", data:[45,35,50,55,40,30,20], color:"#8b91a3"},
+  ],
+  note:"Puntajes 0–100, estimación cualitativa direccional del equipo consultor a partir de presencia pública observable (no proviene de auditoría con SEMrush/Ahrefs/SimilarWeb con acceso a cuenta). Debe tratarse como diagnóstico de brecha, no como métrica de precisión.",
+  est:true
+};
+
+/* ---------------- 17 INSIGHTS (30+) ---------------- */
+const INSIGHTS = [
+  {cat:"Comercial", t:"El volumen de venta de QW no cayó pese a tres alzas de precio en 90 días; el margen sí.", w:"Confirma que el problema central no es demanda sino pricing y protección de margen — la estrategia debe enfocarse ahí antes que en generar más leads."},
+  {cat:"Comercial", t:"Solo entre 2 y 4 de cada 10 prospectos cotizados cierran la compra.", w:"Con una tasa de cierre así, cada mejora en seguimiento o velocidad de respuesta tiene un efecto multiplicador directo en ingresos sin necesidad de más tráfico."},
+  {cat:"Comercial", t:"Entre 3 y 4 de cada 10 prospectos contactados se quedan sin seguimiento formal.", w:"Es la fuga más grande y más barata de cerrar del embudo completo — no requiere inversión en marketing, solo proceso."},
+  {cat:"Comercial", t:"El tiempo de respuesta actual (5–30 min) está lejos de la meta ideal declarada por el propio cliente (<5 min en 8 de 10 leads).", w:"Cerrar esta brecha con automatización básica es de las intervenciones más rápidas de implementar y medir."},
+  {cat:"Comercial", t:"El ticket de subdistribuidor ($15,400–$50,000) es mayor y más estable que el de cliente final ($10,900–$50,000).", w:"Cada subdistribuidor nuevo aporta más ingreso recurrente por esfuerzo comercial invertido que un cliente final promedio."},
+  {cat:"Comercial", t:"El cliente ya identificó su segmento prioritario (subdistribuidor, flotilla, industrial/maquinaria) sin apoyo externo.", w:"Reduce el riesgo de la estrategia: no hay que descubrir el segmento, hay que ejecutar sobre él con disciplina."},
+  {cat:"Marca", t:"PEAK tiene respaldo que QW no está comunicando: patrocinio NASCAR, presencia en AutoZone/SAM'S/HEB/Chedraui.", w:"Este respaldo es gratis de usar y hoy no aparece en ningún punto de contacto documentado con el cliente."},
+  {cat:"Marca", t:"'No conocen la marca PEAK' es una objeción citada explícitamente por los propios clientes de QW.", w:"Es la única barrera de marca que se resuelve con comunicación, no con inversión en producto o logística."},
+  {cat:"Marca", t:"Los clientes comparan a QW contra Mobil, Roshfrans, Akron, Bardahl y Castrol — no contra otros distribuidores PEAK.", w:"La competencia real de QW es de marca, no de canal — el argumento de venta debe anclarse en PEAK vs. esas marcas, no en 'distribuidor vs. distribuidor'."},
+  {cat:"Marca", t:"El diferencial de precio percibido contra la competencia es de 5%–20%, no de múltiplos.", w:"La brecha es cerrable con argumentos de valor (entrega, asesoría, respaldo) sin necesariamente entrar en guerra de precio."},
+  {cat:"Precio y margen", t:"Los incrementos de PEAK coinciden con la crisis del Estrecho de Ormuz (Irán-Israel) de 2026 — y esa crisis ya se desescaló al cierre de junio/inicio de julio.", w:"Permite a QW explicarle a sus clientes el alza con un argumento macro verificable, y hoy le da una ventana de menor presión de costo para corregir precio de venta antes de que el mercado 'olvide' la razón del incremento."},
+  {cat:"Precio y margen", t:"El precio al público de QW no ha subido en 6 meses pese a que el costo del proveedor sí.", w:"Cada mes adicional sin ajuste de precio es margen que no se recupera nunca — la corrección de precio no es opcional, es urgente."},
+  {cat:"Precio y margen", t:"El traslado de precio a clientes es parcial y 'depende del cliente' — sin política formal.", w:"Sin un esquema segmentado de traslado de precio, QW absorbe más impacto del necesario en clientes que sí podrían aceptar el ajuste."},
+  {cat:"Precio y margen", t:"El tercer incremento de PEAK afectó principalmente a hidráulico — la línea más ligada a industria y maquinaria pesada.", w:"El segmento que QW quiere priorizar (industrial) es también el más expuesto a la volatilidad de costo reciente; hay que planear el pricing de esa línea con más cuidado que las demás."},
+  {cat:"Operación", t:"La capacidad de despacho actual (12,000–18,000 L/mes) se acerca al límite superior de la meta a 6 meses (7,000–10,000 L/mes solo en línea prioritaria).", w:"Crecer sin invertir en capacidad operativa puede convertir el éxito comercial en un problema de cumplimiento."},
+  {cat:"Operación", t:"El tiempo de reabastecimiento de PEAK puede llegar a 8 semanas en el peor caso.", w:"Cualquier pico de demanda sin colchón de inventario adecuado puede traducirse directamente en ventas perdidas."},
+  {cat:"Operación", t:"La línea de grasas (balero, chasis, Multi Litio Moly 2) ya no se vende — quiebre de stock activo.", w:"Es una fuga de ingreso silenciosa: cada cliente industrial que pregunta por grasa y no la encuentra es una oportunidad ya perdida hoy, no futura."},
+  {cat:"Operación", t:"Toda la operación comercial depende de una sola persona (el propio dueño).", w:"Es un riesgo de continuidad que se vuelve más crítico exactamente cuando el negocio empieza a crecer."},
+  {cat:"Cliente", t:"La satisfacción declarada del cliente es 3/5 — ni crítica ni excelente.", w:"Hay margen de mejora medible y alcanzable sin rediseñar el negocio; pequeñas mejoras de proceso pueden mover esta cifra rápido."},
+  {cat:"Cliente", t:"La razón #1 de recomendación es la atención, no el precio.", w:"Confirma que la ventaja competitiva sostenible de QW es relacional — cualquier estrategia digital debe amplificar esto, no reemplazarlo con automatización fría."},
+  {cat:"Cliente", t:"Los clientes valoran especialmente conseguir 'productos no tan comunes' además del catálogo estándar.", w:"La ampliación de portafolio (grasas especializadas, filtros específicos) puede ser un diferenciador más fuerte que el precio."},
+  {cat:"Cliente", t:"Existen clientes con potencial de mayor volumen que hoy compran poco, principalmente por desconocimiento del portafolio completo de PEAK.", w:"Es crecimiento disponible dentro de la base actual, sin necesidad de conseguir un solo cliente nuevo."},
+  {cat:"Mercado", t:"El mercado mexicano de lubricantes automotrices crecerá a un ritmo moderado (~2% CAGR en litros) pero el segmento de equipo pesado crece más del doble de rápido (4.41% CAGR).", w:"La estrategia de foco en flotilla/industrial de QW está alineada con el segmento de mayor crecimiento relativo del mercado, no con el más grande en volumen total."},
+  {cat:"Mercado", t:"El aceite mineral aún domina el 81% del mercado por tipo de base, pero lo biobasado crece más rápido (5.22% CAGR).", w:"Vale la pena monitorear si PEAK u otra marca del portafolio de QW introduce líneas biobasadas en los próximos 2-3 años como diferenciador temprano."},
+  {cat:"Mercado", t:"Jalisco concentra 4.9 millones de vehículos, 8% del parque nacional, y el AMG/ZMG el 63.5% de ese total.", w:"El mercado local de QW por sí solo es de escala relevante — no es necesario expandirse geográficamente para tener espacio de crecimiento."},
+  {cat:"Mercado", t:"El corredor El Salto–Tlaquepaque–Tlajomulco concentra los parques industriales de mayor crecimiento reciente de la ZMG.", w:"Es la zona geográfica de mayor prioridad para prospección activa de clientes industriales y de maquinaria pesada."},
+  {cat:"Digital", t:"QW no tiene formulario web funcional ni respuesta automática en ningún canal digital.", w:"Cualquier inversión en tráfico (SEO, ads) hoy se perdería en el mismo cuello de botella que ya pierde leads orgánicos — arreglar el embudo va antes que generar más tráfico."},
+  {cat:"Digital", t:"El comercio electrónico industrial en México crece a 14.5% CAGR, muy por encima del crecimiento del mercado físico de lubricantes.", w:"Es una ventana de oportunidad de mediano plazo que hoy ningún distribuidor pequeño de la ZMG está capturando de forma sistemática."},
+  {cat:"Digital", t:"Los competidores globales (Mobil, Shell, Castrol) tienen presencia digital robusta; los distribuidores regionales, no.", w:"QW compite en un espacio digital vacío frente a otros distribuidores locales — la primera inversión decente en digital puede generar ventaja desproporcionada."},
+  {cat:"Competencia", t:"Valvoline se está expandiendo activamente en México vía alianza con un distribuidor (RIMSA) en 6 estados.", w:"Es una señal de que el modelo de 'distribuidor regional + marca en expansión' funciona en México — valida la lógica de negocio de QW con PEAK."},
+  {cat:"Competencia", t:"FUCHS invirtió USD 15M en una planta en San Luis Potosí para reforzar su presencia industrial en México.", w:"El segmento industrial/técnico está atrayendo inversión seria — refuerza que el foco de QW en industria/maquinaria pesada es una apuesta con viento macro a favor."},
+  {cat:"Competencia", t:"BP inició en 2025 una revisión estratégica de su unidad Castrol valorada en ~USD 10,000M.", w:"Genera incertidumbre de canal para clientes actuales de Castrol en México — ventana táctica para que QW capture clientes en transición si actúa con mensaje oportuno.", est:true},
+];
+
+/* ---------------- 18 HIPÓTESIS ---------------- */
+const HIPOTESIS = [
+  {h:"Si QW comunica activamente el respaldo de marca de PEAK (NASCAR, presencia en AutoZone/SAM'S/HEB/Chedraui), la objeción 'no conozco PEAK' bajará de forma medible en el discurso de venta.", validar:"Probar el mensaje en 15–20 conversaciones de venta reales y comparar tasa de objeción antes/después."},
+  {h:"Si se implementa respuesta automatizada <5 minutos en WhatsApp e Instagram, la tasa de contacto en <5 min pasará de ~50% a >70% sin aumentar el equipo.", validar:"Medir tiempos de respuesta durante 30 días con y sin automatización antes de invertir en una solución más robusta."},
+  {h:"Si se ofrece bundle aceite+filtro+grasa a clientes actuales, el ticket promedio subirá sin necesidad de descuento adicional.", validar:"Piloto con 10–15 clientes actuales durante un ciclo de compra antes de generalizar el esquema."},
+  {h:"Si se prioriza activamente la prospección de subdistribuidores en el corredor El Salto–Tlaquepaque, el tiempo para cerrar 3–5 subdistribuidores nuevos será menor que prospectar clientes finales dispersos.", validar:"Comparar costo y tiempo de cierre entre ambos segmentos durante los primeros 60 días de campaña activa."},
+  {h:"Si se traslada el aumento de precio de forma segmentada (no uniforme), la pérdida de clientes será menor que la observada con el traslado parcial actual.", validar:"Definir 2–3 esquemas de precio por segmento de cliente y medir tasa de retención antes de aplicar a toda la base."},
+  {h:"Si se resuelve el quiebre de stock de grasas especializadas, se recuperará al menos parte de la venta perdida en clientes industriales/maquinaria pesada.", validar:"Cuantificar cuántas cotizaciones se perdieron específicamente por falta de esa línea en los últimos 3 meses."},
+];
+
+/* ---------------- 19 RECOMENDACIONES ---------------- */
+const RECOMENDACIONES = {
+  donde:["Corredor industrial El Salto–Tlaquepaque–Tlajomulco de Zúñiga (mayor densidad de parques industriales y flotillas de la ZMG).","Base de clientes actual con potencial de mayor volumen ya identificado por el propio cliente."],
+  mercados:["Segmento de equipo pesado / industrial (crecimiento 4.41% CAGR, ticket más alto).","Subdistribución como modelo de expansión territorial de bajo CAPEX."],
+  segmentos:["Subdistribuidores en ferreterías/refaccionarias del corredor industrial.","Flotillas empresariales de 5–50 unidades en logística y reparto.","Maquinaria pesada / industria en parques del corredor El Salto."],
+  amenazas:["Corregir el traslado de precio de forma segmentada antes de que otro incremento de PEAK vuelva a comprimir margen.","Resolver el quiebre de stock en grasas especializadas antes de invertir en atraer nuevos clientes industriales.","Reducir la dependencia operativa de una sola persona conforme el volumen crezca."],
+};
+
+</script>
+<script>
+/* ============================================================
+   QW INDUSTRIAL — APP / RENDER LAYER
+============================================================ */
+const contentEl = document.getElementById('content');
+const navScroll = document.getElementById('navScroll');
+const crumbEl = document.getElementById('crumb');
+const titleEl = document.getElementById('topTitle');
+
+let ACTIVE = 'exec';
+
+/* ---------- build sidebar nav ---------- */
+function buildNav(){
+  let html = '';
+  NAV.forEach(group=>{
+    html += `<div class="nav-group">${group.group}</div>`;
+    group.items.forEach(it=>{
+      html += `<div class="nav-item" data-id="${it.id}"><span class="num">${it.n}</span><span>${it.label}</span></div>`;
+    });
+  });
+  navScroll.innerHTML = html;
+  navScroll.querySelectorAll('.nav-item').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      goTo(el.dataset.id);
+      if(window.innerWidth<=900){ document.getElementById('sidebar').classList.remove('open'); }
+    });
+  });
+}
+
+function labelFor(id){
+  for(const g of NAV) for(const it of g.items) if(it.id===id) return {label:it.label, group:g.group};
+  return {label:id, group:''};
+}
+
+function goTo(id){
+  ACTIVE = id;
+  navScroll.querySelectorAll('.nav-item').forEach(el=> el.classList.toggle('active', el.dataset.id===id));
+  const info = labelFor(id);
+  crumbEl.textContent = info.group;
+  titleEl.textContent = info.label;
+  render(id);
+  contentEl.scrollTop = 0;
+  window.scrollTo(0,0);
+}
+
+/* ---------- small render helpers ---------- */
+const esc = s => (s===undefined||s===null) ? '' : String(s);
+function estTag(flag){ return flag ? '<span class="tag est">Estimado</span>' : ''; }
+function head(eyebrow, title, lede){
+  return `<div class="section-head"><div class="eyebrow">${eyebrow}</div><h2>${title}</h2>${lede?`<p class="lede">${lede}</p>`:''}</div>`;
+}
+function kpiCard(k){
+  return `<div class="kpi-card"><div class="label">${k.label}</div><div class="value">${k.value}<span class="unit">${k.unit||''}</span></div><div class="sub">${k.sub||''}</div></div>`;
+}
+function bar(label, pct, valText){
+  return `<div class="bar-row"><div class="lbl">${label}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><div class="bar-val">${valText}</div></div>`;
+}
+function impactTag(level){
+  const map = {"Muy alto":"muyalto","Alto":"alto","Medio":"medio","Bajo":"bajo"};
+  return `<span class="tag impact-${map[level]||'medio'}">${level}</span>`;
+}
+function heatColor(level){
+  const map = {"Alto":"#c0453a","Medio":"#c8890f","Bajo":"#2f7d54"};
+  return map[level] || '#8b91a3';
+}
+
+/* ================= SECTION RENDERERS ================= */
+
+function renderExec(){
+  let html = head('01 · Diagnóstico','Executive Summary','Lectura ejecutiva del estado actual de QW Industrial, construida a partir del brief comercial contestado por el cliente y contrastada con datos de mercado de fuentes públicas.');
+  html += `<div class="grid g4" style="margin-bottom:20px;">${EXEC.kpis.map(kpiCard).join('')}</div>`;
+  html += `<div class="grid g2">`;
+  EXEC.findings.forEach((f,i)=>{
+    html += `<div class="card"><h3><span class="num-badge">${i+1}</span> &nbsp;${f.t}</h3><p style="color:var(--muted); font-size:13.4px; margin:0;">${f.d}</p></div>`;
+  });
+  html += `</div>`;
+  html += `<div class="divider"></div>`;
+  html += `<div class="callout navy"><strong>Conclusión.</strong> ${EXEC.conclusion}</div>`;
+  contentEl.innerHTML = html;
+}
+
+function renderPanorama(){
+  let html = head('02 · Diagnóstico','Panorama del Mercado','Tamaño, crecimiento y factores macroeconómicos que definen el terreno de juego de QW Industrial en 2026.');
+  html += `<div class="card" style="margin-bottom:18px;"><h3>Tamaño de mercado</h3><div class="tbl-wrap"><table><thead><tr><th>Mercado</th><th>2025</th><th>Proyección</th><th>CAGR</th><th>Fuente</th></tr></thead><tbody>`;
+  PANORAMA.marketSize.forEach(m=>{
+    html += `<tr><td>${m.label}</td><td class="mono">${m.v2025}</td><td class="mono">${m.v2030}</td><td class="mono">${m.cagr}</td><td style="color:var(--muted); font-size:12px;">${m.src}</td></tr>`;
+  });
+  html += `</tbody></table></div><div class="source-note">Nota: distintas casas de análisis usan metodologías y alcances distintos (litros vs. valor, automotriz vs. total industrial), por eso las cifras no son directamente comparables entre filas — se presentan en paralelo para dar rango, no promedio.</div></div>`;
+
+  html += `<div class="grid g2">`;
+  html += `<div class="card"><h3>Segmentación por industria de usuario final <span class="tag est">Estimado</span></h3>`;
+  PANORAMA.segments.forEach(s=> html += bar(s.name, s.share, s.share+'%'));
+  html += `<div class="source-note">Distribución aproximada a partir de datos de Mordor Intelligence para el mercado mexicano de lubricantes.</div></div>`;
+
+  html += `<div class="card"><h3>Contexto de precio del petróleo</h3><p style="font-size:13.4px; color:var(--muted);">${PANORAMA.priceContext}</p></div>`;
+  html += `</div>`;
+
+  html += `<div class="divider"></div><h3 style="margin-bottom:12px;">Factores clave que están moviendo el mercado</h3>`;
+  html += `<div class="grid g2">`;
+  PANORAMA.drivers.forEach(d=>{
+    html += `<div class="card tight"><h4 style="text-transform:none; font-family:Oswald,sans-serif; font-size:14.5px; color:var(--navy);">${d.t} ${estTag(d.est)}</h4><p style="font-size:13px; color:var(--muted); margin:0;">${d.d}</p></div>`;
+  });
+  html += `</div>`;
+  contentEl.innerHTML = html;
+}
+
+function renderIndustria(){
+  let html = head('03 · Diagnóstico','Industria de Lubricantes en México','Mapa de los principales jugadores, marcas y movimientos recientes del sector a nivel nacional.');
+  html += `<div class="card" style="margin-bottom:18px;"><h3>Principales jugadores y movimientos recientes</h3><div class="tbl-wrap"><table><thead><tr><th>Marca / grupo</th><th>Posición</th><th>Movimiento reciente</th></tr></thead><tbody>`;
+  INDUSTRIA.players.forEach(p=>{
+    html += `<tr><td><strong>${p.marca}</strong> ${estTag(p.est)}</td><td style="color:var(--muted);">${p.posicion}</td><td style="color:var(--muted);">${p.movimiento}</td></tr>`;
+  });
+  html += `</tbody></table></div></div>`;
+
+  html += `<div class="grid g2">`;
+  html += `<div class="card"><h3>Composición del mercado por tipo de aceite base</h3>`;
+  INDUSTRIA.baseOilShare.forEach(b=> html += bar(b.name, b.value, b.value+'%'));
+  html += `<div class="source-note">${INDUSTRIA.baseOilShare.find(b=>b.note)?.note ? 'Base biológica: '+INDUSTRIA.baseOilShare.find(b=>b.note).note+'. ':''}Fuente: Mordor Intelligence.</div></div>`;
+
+  html += `<div class="card"><h3>Mapa de canales de distribución</h3><div class="tbl-wrap"><table><thead><tr><th>Canal</th><th>Ejemplos</th></tr></thead><tbody>`;
+  INDUSTRIA.channelMap.forEach(c=>{
+    html += `<tr><td><strong>${c.canal}</strong><div style="font-size:12px; color:var(--muted); margin-top:2px;">${c.rol}</div></td><td style="color:var(--muted); font-size:12.5px;">${c.ej}</td></tr>`;
+  });
+  html += `</tbody></table></div></div>`;
+  html += `</div>`;
+  contentEl.innerHTML = html;
+}
+
+function renderZMG(){
+  let html = head('04 · Diagnóstico','Mercado ZMG · Guadalajara y Zona Metropolitana','El terreno inmediato de QW Industrial: tamaño de flota, corredores industriales y concentración sectorial.');
+  html += `<div class="grid g4" style="margin-bottom:18px;">${ZMG.kpis.map(kpiCard).join('')}</div>`;
+
+  html += `<div class="card" style="margin-bottom:18px;"><h3>Corredores y parques industriales relevantes</h3><div class="grid g2">`;
+  ZMG.corridors.forEach(c=>{
+    html += `<div class="card tight" style="box-shadow:none; border-color:var(--border-2);"><h4 style="text-transform:none; font-family:Oswald,sans-serif; font-size:14px; color:var(--navy);">📍 ${c.zona}</h4><p style="font-size:12.6px; color:var(--muted); margin:0;">${c.desc}</p></div>`;
+  });
+  html += `</div></div>`;
+
+  html += `<div class="grid g2">`;
+  html += `<div class="card"><h3>Peso sectorial estimado en la ZMG <span class="tag est">Estimado</span></h3>`;
+  ZMG.sectors.forEach(s=> html += bar(s.name, s.weight, s.weight+'%'));
+  html += `</div>`;
+  html += `<div class="card"><h3>Lectura estratégica</h3><p style="font-size:13.4px; color:var(--muted);">${ZMG.read}</p></div>`;
+  html += `</div>`;
+  contentEl.innerHTML = html;
+}
+
+function renderCompetencia(){
+  let html = head('05 · Competencia y Cliente','Análisis Competitivo','Benchmarking de los principales competidores directos e indirectos de QW Industrial en la ZMG, y contraste contra los diferenciadores reales que hoy tiene el negocio.');
+  html += `<div class="card" style="margin-bottom:18px;"><h3>Benchmarking de competidores (${COMPETIDORES.length})</h3><div class="tbl-wrap"><table><thead><tr><th>Competidor</th><th>Marcas</th><th>Fortaleza</th><th>Debilidad</th><th>Propuesta de valor</th><th>Madurez digital</th></tr></thead><tbody>`;
+  COMPETIDORES.forEach(c=>{
+    html += `<tr><td><strong>${c.n}</strong></td><td style="font-size:12px; color:var(--muted);">${c.marcas}</td><td style="font-size:12.5px; color:var(--muted);">${c.fortaleza}</td><td style="font-size:12.5px; color:var(--muted);">${c.debilidad}</td><td style="font-size:12.5px; color:var(--muted);">${c.propuesta}</td><td>${impactTag(c.digital==='Alto'?'Alto':c.digital==='Medio'?'Medio':'Bajo')}</td></tr>`;
+  });
+  html += `</tbody></table></div><div class="source-note">Elaborado a partir de sitios oficiales de cada marca/distribuidor, directorios industriales (dirind.com), noticias del sector y el cuestionario comercial de QW Industrial. La columna "Madurez digital" es una lectura cualitativa direccional, no una auditoría de tráfico.</div></div>`;
+
+  html += `<div class="card"><h3>Diferenciadores reales de QW Industrial hoy</h3><div class="tbl-wrap"><table><thead><tr><th>Diferenciador</th><th>Lo tiene hoy</th><th>Lo quiere desarrollar</th></tr></thead><tbody>`;
+  DIFERENCIADORES_QW.forEach(d=>{
+    html += `<tr><td>${d.d}</td><td>${d.tiene?'<span class="tag real">Sí</span>':'—'}</td><td>${d.quiere?'<span class="tag est">Prioridad</span>':'—'}</td></tr>`;
+  });
+  html += `</tbody></table></div></div>`;
+  contentEl.innerHTML = html;
+}
+
+function renderFoda(){
+  let html = head('06 · Competencia y Cliente','Análisis FODA','Lectura profunda, no genérica, construida sobre evidencia directa del brief comercial y del contexto de mercado.');
+  html += `<div class="swot">
+    <div class="box fortalezas"><h4>💪 Fortalezas</h4><ul>${FODA.fortalezas.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <div class="box debilidades"><h4>⚠️ Debilidades</h4><ul>${FODA.debilidades.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <div class="box oportunidades"><h4>🚀 Oportunidades</h4><ul>${FODA.oportunidades.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <div class="box amenazas"><h4>🛡️ Amenazas</h4><ul>${FODA.amenazas.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  </div>`;
+  contentEl.innerHTML = html;
+}
+
+function renderPersonas(){
+  let html = head('07 · Competencia y Cliente','Buyer Personas','Perfiles construidos sobre el perfil de mejor cliente descrito por QW Industrial, expandido a los segmentos objetivo declarados por el propio negocio.');
+  html += `<div class="grid g3">`;
+  PERSONAS.forEach(p=>{
+    html += `<div class="persona-card">
+      <div class="persona-head"><div class="role">${p.role}</div><div class="name">${p.name} ${p.est?'<span class="tag est" style="margin-left:6px;">Estimado</span>':''}</div></div>
+      <div class="persona-body">
+        <div class="pfield"><div class="k">Giro</div>${p.giro}</div>
+        <div class="pfield"><div class="k">Dolores</div><ul style="margin:4px 0 0 16px; padding:0;">${p.dolores.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+        <div class="pfield"><div class="k">Objetivos</div><ul style="margin:4px 0 0 16px; padding:0;">${p.objetivos.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+        <div class="pfield"><div class="k">Objeciones típicas</div><ul style="margin:4px 0 0 16px; padding:0;">${p.objeciones.map(x=>`<li>"${x}"</li>`).join('')}</ul></div>
+        <div class="pfield"><div class="k">Motivadores</div><div class="pill-row">${p.motivadores.map(x=>`<span class="pill">${x}</span>`).join('')}</div></div>
+        <div class="pfield"><div class="k">Proceso de compra</div>${p.proceso}</div>
+        <div class="grid g2" style="gap:8px; margin-top:10px;">
+          <div class="card tight" style="box-shadow:none; padding:10px 12px;"><div class="k" style="font-size:10px; color:var(--muted); text-transform:uppercase; font-weight:700;">Frecuencia</div><div style="font-size:12.5px; margin-top:2px;">${p.frecuencia}</div></div>
+          <div class="card tight" style="box-shadow:none; padding:10px 12px;"><div class="k" style="font-size:10px; color:var(--muted); text-transform:uppercase; font-weight:700;">Ticket esperado</div><div style="font-size:12.5px; margin-top:2px;" class="mono">${p.ticket}</div></div>
+        </div>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+  contentEl.innerHTML = html;
+}
+
+function renderJourney(){
+  let html = head('08 · Competencia y Cliente','Customer Journey','El proceso actual de cotización y cierre, sus puntos de quiebre documentados, y el proceso ideal descrito por el propio cliente.');
+  html += `<div class="card" style="margin-bottom:18px;"><h3>Journey actual <span class="tag" style="background:var(--danger-bg); color:var(--danger);">Con fricciones</span></h3>
+  <div class="journey-row">${JOURNEY_ACTUAL.map(s=>`<div class="journey-step ${s.brk?'break':''}"><div class="st">${s.st}</div><h5>${s.t}</h5><p>${s.d}</p></div>`).join('')}</div></div>`;
+
+  html += `<div class="card" style="margin-bottom:18px;"><h3>Journey ideal <span class="tag real">Objetivo</span></h3>
+  <div class="journey-row">${JOURNEY_IDEAL.map(s=>`<div class="journey-step" style="border-top-color:var(--ok);"><div class="st" style="color:var(--ok);">${s.st}</div><h5>${s.t}</h5><p>${s.d}</p></div>`).join('')}</div></div>`;
+
+  html += `<div class="card"><h3>Embudo de conversión actual (aprox. por cada 10 leads)</h3>`;
+  const funnel = [
+    {l:'Leads recibidos', v:10},
+    {l:'Contactados en <5 min', v:5},
+    {l:'Reciben seguimiento', v:6.5},
+    {l:'Llegan a cotización', v:6},
+    {l:'Cierran compra', v:3},
+  ];
+  funnel.forEach(f=> html += bar(f.l, f.v*10, f.v+' / 10'));
+  html += `<div class="callout danger" style="margin-top:14px;"><strong>Lectura:</strong> incluso siendo generosos con las estimaciones que el propio cliente reporta, se pierde entre el 60% y 70% del valor potencial del embudo antes de llegar al cierre — y la mayor fuga ocurre en la etapa de seguimiento, la más barata de corregir con proceso, no con inversión.</div></div>`;
+  contentEl.innerHTML = html;
+}
+
+function renderConsumidor(){
+  let html = head('09 · Competencia y Cliente','Tendencias del Consumidor','Cómo compra, busca y decide hoy el cliente industrial/comercial de lubricantes en la ZMG.');
+  html += `<div class="grid g2">`;
+  CONSUMIDOR.forEach((c,i)=>{
+    html += `<div class="card"><h3><span class="num-badge">${i+1}</span> &nbsp;${c.t}</h3><p style="font-size:13.3px; color:var(--muted); margin:0;">${c.d}</p></div>`;
+  });
+  html += `</div>`;
+  contentEl.innerHTML = html;
+}
+
+function renderDigital(){
+  let html = head('10 · Competencia y Cliente','Tendencias Digitales','SEO, AEO, GEO, IA, automatización y cambios de plataforma relevantes para un distribuidor industrial B2B en 2026.');
+  html += `<div class="grid g2">`;
+  DIGITAL_TRENDS.forEach(d=>{
+    html += `<div class="card tight"><h4 style="text-transform:none; font-family:Oswald,sans-serif; font-size:14.5px; color:var(--navy);">${d.cat}</h4><p style="font-size:13px; color:var(--muted); margin:0;">${d.d}</p></div>`;
+  });
+  html += `</div>`;
+  contentEl.innerHTML = html;
+}
+
+function renderOportunidades(){
+  let html = head('11 · Oportunidad y Riesgo','Oportunidades de Mercado','Clasificadas por impacto, con estimación de esfuerzo, inversión, tiempo y ROI esperado.');
+  let tbl = `<div class="tbl-wrap"><table><thead><tr><th>Oportunidad</th><th>Impacto</th><th>Esfuerzo</th><th>Inversión</th><th>Tiempo</th><th>ROI esperado</th></tr></thead><tbody>`;
+  OPORTUNIDADES.forEach(o=>{
+    tbl += `<tr><td><strong>${o.t}</strong> ${estTag(o.est)}</td><td>${impactTag(o.impacto)}</td><td style="color:var(--muted);">${o.esfuerzo}</td><td class="mono" style="font-size:12px;">${o.inversion}</td><td style="color:var(--muted); font-size:12.5px;">${o.tiempo}</td><td style="font-size:12.5px; color:var(--muted); max-width:260px;">${o.roi}</td></tr>`;
+  });
+  tbl += `</tbody></table></div>`;
+  contentEl.innerHTML = html + `<div class="card">${tbl}</div>`;
+}
+
+function renderRiesgos(){
+  let html = head('12 · Oportunidad y Riesgo','Riesgos','Riesgos comerciales, operativos y de mercado que pueden limitar el crecimiento de QW Industrial si no se gestionan.');
+  html += `<div class="card"><div class="tbl-wrap"><table><thead><tr><th>Riesgo</th><th>Nivel</th><th>Detalle</th></tr></thead><tbody>`;
+  RIESGOS.forEach(r=>{
+    html += `<tr><td><strong>${r.r}</strong> ${estTag(r.est)}</td><td><span class="tag" style="background:${heatColor(r.nivel)}22; color:${heatColor(r.nivel)};">${r.nivel}</span></td><td style="color:var(--muted); font-size:13px;">${r.d}</td></tr>`;
+  });
+  html += `</tbody></table></div></div>`;
+  contentEl.innerHTML = html;
+}
+
+function renderPriorizacion(){
+  let html = head('13 · Oportunidad y Riesgo','Matriz de Priorización','Qué hacer primero, qué apostar en grande, qué dejar para después — y qué no vale la pena hacer todavía.');
+  html += `<div class="matrix">
+    <div class="qbox q-quick"><h4>⚡ Quick Wins</h4><ul>${PRIORIZACION.quick.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <div class="qbox q-big"><h4>🎯 Big Bets</h4><ul>${PRIORIZACION.big.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <div class="qbox q-long"><h4>🕒 Long Term</h4><ul>${PRIORIZACION.long.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <div class="qbox q-no"><h4>⛔ No Prioritario</h4><ul>${PRIORIZACION.no.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  </div>`;
+  contentEl.innerHTML = html;
+}
+
+function renderOceano(){
+  let html = head('14 · Oportunidad y Riesgo','Océano Azul','Espacios donde prácticamente nadie está compitiendo activamente en la ZMG.');
+  html += `<div class="grid g2">`;
+  OCEANO_AZUL.forEach((o,i)=>{
+    html += `<div class="card" style="border-top:3px solid var(--gold);"><h3><span class="num-badge">${i+1}</span> &nbsp;${o.t}</h3><p style="font-size:13.3px; color:var(--muted); margin:0;">${o.d}</p></div>`;
+  });
+  html += `</div>`;
+  contentEl.innerHTML = html;
+}
+
+function scatterHTML(map){
+  let dots = '';
+  map.points.forEach(p=>{
+    dots += `<div class="dot ${p.qw?'qw':''}" style="left:${p.x}%; top:${100-p.y}%;"></div><div class="dot-label" style="left:${p.x}%; top:${100-p.y}%;">${p.name}</div>`;
+  });
+  return `<div class="scatter-wrap">
+    <div class="axis-label ax-top">${map.yLabel}</div>
+    <div class="axis-label ax-right">${map.xLabel}</div>
+    ${dots}
+  </div>`;
+}
+
+function renderPosicionamiento(){
+  let html = head('15 · Oportunidad y Riesgo','Mapa de Posicionamiento','Cuatro lecturas de posicionamiento competitivo. Ubicación ilustrativa basada en investigación cualitativa de marca, no en encuesta cuantitativa de percepción. <span class="tag est">Estimado</span>');
+  html += `<div class="grid g2">
+    <div class="card"><h3>Precio vs. Valor percibido</h3>${scatterHTML(POS_MAPS.precioValor)}</div>
+    <div class="card"><h3>Servicio genérico vs. Especialización</h3>${scatterHTML(POS_MAPS.servicioEspecializacion)}</div>
+    <div class="card"><h3>Velocidad de entrega vs. Confianza de marca</h3>${scatterHTML(POS_MAPS.velocidadConfianza)}</div>
+    <div class="card"><h3>Disponibilidad inmediata vs. Fuerza de marca</h3>${scatterHTML(POS_MAPS.disponibilidadMarca)}</div>
+  </div>`;
+  contentEl.innerHTML = html;
+}
+
+let benchmarkChart = null;
+function renderBenchmark(){
+  let html = head('16 · Oportunidad y Riesgo','Benchmark Digital','Comparativa de madurez digital entre QW Industrial, las marcas globales y el promedio de distribuidores regionales de la ZMG.');
+  html += `<div class="card"><div style="max-width:640px; margin:0 auto;"><canvas id="benchChart" height="360"></canvas></div>
+  <div class="source-note" style="text-align:center; margin-top:14px;">${BENCHMARK_DIGITAL.note}</div></div>`;
+  contentEl.innerHTML = html;
+  const ctx = document.getElementById('benchChart');
+  if(benchmarkChart) benchmarkChart.destroy();
+  benchmarkChart = new Chart(ctx, {
+    type:'radar',
+    data:{
+      labels: BENCHMARK_DIGITAL.categories,
+      datasets: BENCHMARK_DIGITAL.series.map(s=>({
+        label:s.name, data:s.data,
+        borderColor:s.color, backgroundColor:s.color+'26',
+        pointBackgroundColor:s.color, borderWidth:2, pointRadius:3
+      }))
+    },
+    options:{
+      responsive:true,
+      plugins:{legend:{position:'bottom', labels:{font:{family:'Inter', size:11}}}},
+      scales:{r:{min:0, max:100, ticks:{stepSize:25, backdropColor:'transparent', font:{size:9}}, grid:{color:'#e5e1d8'}, angleLines:{color:'#e5e1d8'}, pointLabels:{font:{family:'Inter', size:11}}}}
+    }
+  });
+}
+
+function renderInsights(){
+  let html = head('17 · Síntesis','Insights Estratégicos', `${INSIGHTS.length} hallazgos accionables, cada uno con su "¿por qué importa?".`);
+  html += `<div class="grid g3">`;
+  INSIGHTS.forEach((ins,i)=>{
+    html += `<div class="insight"><div class="icat">${String(i+1).padStart(2,'0')} · ${ins.cat} ${estTag(ins.est)}</div><p>${ins.t}</p><div class="why"><b>¿Por qué importa?</b> ${ins.w}</div></div>`;
+  });
+  html += `</div>`;
+  contentEl.innerHTML = html;
+}
+
+function renderHipotesis(){
+  let html = head('18 · Síntesis','Hipótesis Estratégicas','Lo que QW Industrial debería validar antes de invertir más recursos en cualquier frente.');
+  html += `<div class="grid g2">`;
+  HIPOTESIS.forEach((h,i)=>{
+    html += `<div class="card"><h3><span class="num-badge">H${i+1}</span> &nbsp;Hipótesis</h3><p style="font-size:13.4px; margin:0 0 10px 0;">${h.h}</p><div class="callout" style="padding:10px 14px;"><strong>Cómo validarla:</strong> ${h.validar}</div></div>`;
+  });
+  html += `</div>`;
+  contentEl.innerHTML = html;
+}
+
+function renderRecomendaciones(){
+  let html = head('19 · Síntesis','Recomendaciones','No es la estrategia — es la brújula. Dónde crecer, qué mercados priorizar, qué segmentos atacar primero y qué amenazas atender antes de invertir más.');
+  html += `<div class="grid g2">
+    <div class="card"><h3>📍 Dónde crecer</h3><ul>${RECOMENDACIONES.donde.map(x=>`<li style="margin-bottom:8px;">${x}</li>`).join('')}</ul></div>
+    <div class="card"><h3>📈 Qué mercados priorizar</h3><ul>${RECOMENDACIONES.mercados.map(x=>`<li style="margin-bottom:8px;">${x}</li>`).join('')}</ul></div>
+    <div class="card"><h3>🎯 Qué segmentos atacar primero</h3><ul>${RECOMENDACIONES.segmentos.map(x=>`<li style="margin-bottom:8px;">${x}</li>`).join('')}</ul></div>
+    <div class="card"><h3>🛡️ Qué amenazas atender primero</h3><ul>${RECOMENDACIONES.amenazas.map(x=>`<li style="margin-bottom:8px;">${x}</li>`).join('')}</ul></div>
+  </div>
+  <div class="divider"></div>
+  <div class="callout navy">Este estudio entrega la inteligencia de mercado. El siguiente paso —fuera de este alcance— es traducirla en estrategia comercial, digital, CRM, automatizaciones, campañas, posicionamiento y comunicación específicos para QW Industrial.</div>`;
+  contentEl.innerHTML = html;
+}
+
+/* ---------- router ---------- */
+function render(id){
+  const map = {
+    exec: renderExec, panorama: renderPanorama, industria: renderIndustria, zmg: renderZMG,
+    competencia: renderCompetencia, foda: renderFoda, personas: renderPersonas, journey: renderJourney,
+    consumidor: renderConsumidor, digital: renderDigital, oportunidades: renderOportunidades,
+    riesgos: renderRiesgos, priorizacion: renderPriorizacion, oceano: renderOceano,
+    posicionamiento: renderPosicionamiento, benchmark: renderBenchmark, insights: renderInsights,
+    hipotesis: renderHipotesis, recomendaciones: renderRecomendaciones
+  };
+  (map[id]||renderExec)();
+}
+
+/* ---------- init ---------- */
+buildNav();
+goTo('exec');
+
+document.getElementById('menuBtn').addEventListener('click', ()=>{
+  document.getElementById('sidebar').classList.toggle('open');
+});
+
+</script>
+</body>
+</html>
